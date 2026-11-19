@@ -53,6 +53,35 @@ export async function inviteUser(
   if (!profile.company_id) {
     return { ok: false, message: "No tenés empresa asignada" };
   }
+  return inviteUserIntoCompany(profile.company_id, raw);
+}
+
+/**
+ * El super_admin da de alta un usuario (admin, gerente, vendedor, proveedor)
+ * en cualquier concesionaria, sin tener que entrar a la cuenta. Mismo circuito
+ * que el alta del admin: invitación por email, gerencias, tipos de producto.
+ */
+export async function inviteUserAsSuperAdmin(
+  companyId: string,
+  raw: InviteUserInput,
+): Promise<InviteUserResult> {
+  await requireRole(["super_admin"]);
+  if (!z.string().uuid().safeParse(companyId).success) {
+    return { ok: false, message: "Concesionaria inválida" };
+  }
+  const result = await inviteUserIntoCompany(companyId, raw);
+  if (result.ok) {
+    revalidatePath(`/super-admin/companies/${companyId}`);
+    revalidatePath("/super-admin/companies");
+  }
+  return result;
+}
+
+async function inviteUserIntoCompany(
+  companyId: string,
+  raw: InviteUserInput,
+): Promise<InviteUserResult> {
+  const profile = { company_id: companyId };
 
   const parsed = inviteSchema.safeParse(raw);
   if (!parsed.success) {

@@ -136,8 +136,7 @@ export function UsersDialog({ trigger, companyName, users }: Props) {
                             </Badge>
                           </td>
                           <td className="px-3 py-2 text-right">
-                            {(u.role === "admin" || u.role === "manager") &&
-                              u.status === "active" && (
+                            {u.status === "active" && (
                                 <ImpersonateButton userId={u.id} />
                               )}
                           </td>

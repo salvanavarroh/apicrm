@@ -1,20 +1,23 @@
 "use client";
 
 import {
+  BadgeDollarSign,
   Building2,
   ChevronDown,
+  Inbox,
+  Percent,
   MapPin,
   Phone,
   Trash2,
   UserCog,
   UserPlus,
   Users,
-  Wallet,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 
+import { ImpersonateButton } from "@/components/impersonate-button";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
@@ -38,6 +41,12 @@ export type BranchDetail = {
   managers: number;
   sellers: number;
   users: BranchUser[];
+  kpis: {
+    activeLeads: number;
+    totalLeads: number;
+    sales: number;
+    conversion: number | null;
+  } | null;
 };
 
 const ROLE_LABEL: Record<BranchUser["role"], string> = {
@@ -141,13 +150,31 @@ export function BranchDetailCard({
         />
         <BranchStat icon={UserCog} label="Gerentes" value={branch.managers} />
         <BranchStat icon={Users} label="Vendedores" value={branch.sellers} />
-        <BranchStat icon={Wallet} label="Leads activos" value="—" caption="Sprint 4" />
-        <BranchStat icon={Wallet} label="Ventas" value="—" caption="Sprint 7" />
         <BranchStat
-          icon={Wallet}
+          icon={Inbox}
+          label="Leads activos"
+          value={branch.kpis?.activeLeads ?? "—"}
+          caption={
+            branch.kpis ? `de ${branch.kpis.totalLeads} totales` : undefined
+          }
+        />
+        <BranchStat
+          icon={BadgeDollarSign}
+          label="Ventas"
+          value={branch.kpis?.sales ?? "—"}
+          caption="Aceptadas"
+        />
+        <BranchStat
+          icon={Percent}
           label="Conversión"
-          value="—"
-          caption="Sprint 7"
+          value={
+            branch.kpis?.conversion != null
+              ? `${(branch.kpis.conversion * 100).toLocaleString("es-AR", {
+                  maximumFractionDigits: 1,
+                })}%`
+              : "—"
+          }
+          caption="Ventas / leads"
         />
       </div>
 
@@ -172,9 +199,11 @@ export function BranchDetailCard({
                     <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] text-muted-foreground">
                       {ROLE_LABEL[u.role]}
                     </span>
-                    {u.status !== "active" && (
+                    {u.status === "active" ? (
+                      <ImpersonateButton userId={u.id} />
+                    ) : (
                       <span className="text-[11px] text-warning-foreground">
-                        {u.status}
+                        {u.status === "pending" ? "Pendiente" : u.status}
                       </span>
                     )}
                   </span>

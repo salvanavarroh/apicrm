@@ -23,7 +23,11 @@ import {
 } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 
-import { inviteUser, type InviteUserInput } from "./actions";
+import {
+  inviteUser,
+  inviteUserAsSuperAdmin,
+  type InviteUserInput,
+} from "./actions";
 
 type Role = "admin" | "manager" | "sales" | "data_provider";
 
@@ -48,15 +52,20 @@ export function InviteUserDialog({
   branches,
   productTypes,
   managers = [],
+  companyId,
+  defaultRole = "admin",
 }: {
   trigger: ReactNode;
+  /** Solo super_admin: alta en esta concesionaria sin entrar a la cuenta. */
+  companyId?: string;
+  defaultRole?: Role;
   branches: { id: string; name: string }[];
   productTypes: { id: string; name: string }[];
   managers?: Manager[];
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [role, setRole] = useState<Role>("admin");
+  const [role, setRole] = useState<Role>(defaultRole);
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
@@ -94,7 +103,7 @@ export function InviteUserDialog({
 
   function handleOpenChange(next: boolean) {
     if (next) {
-      setRole("admin");
+      setRole(defaultRole);
       setFirstName("");
       setLastName("");
       setEmail("");
@@ -164,7 +173,9 @@ export function InviteUserDialog({
         payload = { role, ...base };
       }
 
-      const result = await inviteUser(payload);
+      const result = companyId
+        ? await inviteUserAsSuperAdmin(companyId, payload)
+        : await inviteUser(payload);
       if (!result.ok) {
         setError(result.message);
         return;

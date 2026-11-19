@@ -1,6 +1,7 @@
 import {
   ChevronLeft,
   MapPin,
+  UserPlus,
   PencilLine,
   Plus,
   ShieldCheck,
@@ -25,6 +26,9 @@ import {
   BranchDetailCard,
   type BranchUser,
 } from "./branch-detail-card";
+import { InviteUserDialog } from "@/app/(app)/admin/users/invite-user-dialog";
+import { ImpersonateButton } from "@/components/impersonate-button";
+
 import { CreateBranchDialog } from "./create-branch-dialog";
 import { EditCompanyAsSuperAdminDialog } from "./edit-company-dialog";
 import { UsersDialog, type CompanyUser } from "./users-dialog";
@@ -40,8 +44,14 @@ export default async function CompanyDetailPage({
   const supabase = await createClient();
   const adminClient = createAdminClient();
 
-  const [companyRes, branchesRes, profilesRes, managementsRes, usersList] =
-    await Promise.all([
+  const [
+    companyRes,
+    branchesRes,
+    profilesRes,
+    managementsRes,
+    usersList,
+    productTypesRes,
+  ] = await Promise.all([
       supabase
         .from("companies")
         .select(
@@ -63,9 +73,14 @@ export default async function CompanyDetailPage({
       // profiles.branch_id. Necesario para contar gerentes por sucursal.
       supabase
         .from("managements")
-        .select("branch_id, manager_id")
+        .select("branch_id, manager_id, product_type_id")
         .eq("company_id", id),
       adminClient.auth.admin.listUsers({ perPage: 1000 }),
+      supabase
+        .from("product_types")
+        .select("id, name")
+        .eq("company_id", id)
+        .order("name"),
     ]);
 
   if (!companyRes.data) notFound();
@@ -77,7 +92,6 @@ export default async function CompanyDetailPage({
   const managers = profiles.filter((p) => p.role === "manager");
   const sellers = profiles.filter((p) => p.role === "sales");
   const providers = profiles.filter((p) => p.role === "data_provider");
-  const primaryAdmin = admins[0];
 
   const managements = managementsRes.data ?? [];
   const profileById = new Map(profiles.map((p) => [p.id, p]));
@@ -108,9 +122,78 @@ export default async function CompanyDetailPage({
     branch_name: p.branch_id ? (branchNameById.get(p.branch_id) ?? null) : null,
   }));
 
-  function adminName(p: typeof primaryAdmin | undefined) {
-    if (!p) return "—";
-    return `${p.first_name} ${p.last_name}`.trim() || "—";
+  // KPIs comerciales por sucursal. Se cuentan en la base (count exact, head)
+  // y no sobre un array: PostgREST corta en 1000 filas.
+  // Mismas definiciones que el informe ejecutivo: activos = pipeline pre-venta
+  // vivo; ventas = aceptadas; conversión = ventas aceptadas / leads totales.
+  const ACTIVE_STATUSES = ["new", "contacted", "interested", "quoted"] as const;
+  const branchKpis = new Map(
+    await Promise.all(
+      branches.map(async (b) => {
+        const [total, active, won] = await Promise.all([
+          adminClient
+            .from("leads")
+            .select("id", { count: "exact", head: true })
+            .eq("branch_id", b.id),
+          adminClient
+            .from("leads")
+            .select("id", { count: "exact", head: true })
+            .eq("branch_id", b.id)
+            .in("status", [...ACTIVE_STATUSES]),
+          adminClient
+            .from("sales")
+            .select("id, leads!inner(branch_id)", {
+              count: "exact",
+              head: true,
+            })
+            .eq("status", "accepted")
+            .eq("leads.branch_id", b.id),
+        ]);
+        const totalLeads = total.count ?? 0;
+        const sales = won.count ?? 0;
+        return [
+          b.id,
+          {
+            activeLeads: active.count ?? 0,
+            totalLeads,
+            sales,
+            conversion: totalLeads > 0 ? sales / totalLeads : null,
+          },
+        ] as const;
+      }),
+    ),
+  );
+
+  // Datos para el alta de usuarios desde el super admin (mismo diálogo que
+  // usa el admin de la concesionaria).
+  const productTypes = productTypesRes.data ?? [];
+  const branchesByManager = new Map<string, Set<string>>();
+  const productTypesByManager = new Map<string, Set<string>>();
+  for (const m of managements) {
+    if (!m.manager_id) continue;
+    if (m.branch_id) {
+      if (!branchesByManager.has(m.manager_id))
+        branchesByManager.set(m.manager_id, new Set());
+      branchesByManager.get(m.manager_id)!.add(m.branch_id);
+    }
+    if (m.product_type_id) {
+      if (!productTypesByManager.has(m.manager_id))
+        productTypesByManager.set(m.manager_id, new Set());
+      productTypesByManager.get(m.manager_id)!.add(m.product_type_id);
+    }
+  }
+  const managersForInvite = managers
+    .filter((m) => m.status === "active")
+    .map((m) => ({
+      id: m.id,
+      name: `${m.first_name} ${m.last_name}`.trim() || "Gerente",
+      branchIds: [...(branchesByManager.get(m.id) ?? [])],
+      productTypeIds: [...(productTypesByManager.get(m.id) ?? [])],
+    }));
+  const inviteBranches = branches.map((b) => ({ id: b.id, name: b.name }));
+
+  function personName(p: { first_name: string | null; last_name: string | null }) {
+    return `${p.first_name ?? ""} ${p.last_name ?? ""}`.trim() || "(sin nombre)";
   }
 
   return (
@@ -138,10 +221,32 @@ export default async function CompanyDetailPage({
             </span>
           </div>
           <div className="flex flex-col gap-1 border-l-[3px] border-accent pl-3 text-sm text-muted-foreground">
-            <p>
-              <strong className="text-foreground">Admin:</strong>{" "}
-              {adminName(primaryAdmin)}
-            </p>
+            <div className="flex flex-col gap-1">
+              <strong className="text-foreground">
+                {admins.length > 1 ? `Admins (${admins.length}):` : "Admin:"}
+              </strong>
+              {admins.length === 0 ? (
+                <span>Sin admin cargado</span>
+              ) : (
+                <ul className="flex flex-col gap-1">
+                  {admins.map((a) => (
+                    <li key={a.id} className="flex flex-wrap items-center gap-2">
+                      <span className="text-foreground">{personName(a)}</span>
+                      <span className="text-xs">
+                        {emailById.get(a.id) ?? ""}
+                      </span>
+                      {a.status === "active" ? (
+                        <ImpersonateButton userId={a.id} />
+                      ) : (
+                        <span className="text-xs text-warning-foreground">
+                          {a.status === "pending" ? "Invitación pendiente" : a.status}
+                        </span>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
             {company.address && (
               <p className="flex items-center gap-1.5">
                 <MapPin className="size-3.5" /> {company.address}
@@ -188,6 +293,17 @@ export default async function CompanyDetailPage({
             trigger={
               <Button variant="outline">
                 <Users className="mr-1 size-4" /> Ver lista de usuarios
+              </Button>
+            }
+          />
+          <InviteUserDialog
+            companyId={company.id}
+            branches={inviteBranches}
+            productTypes={productTypes}
+            managers={managersForInvite}
+            trigger={
+              <Button variant="outline">
+                <UserPlus className="mr-1 size-4" /> Crear usuario
               </Button>
             }
           />
@@ -288,6 +404,7 @@ export default async function CompanyDetailPage({
                   managers: branchManagerIds.size,
                   sellers: branchSellers.length,
                   users,
+                  kpis: branchKpis.get(b.id) ?? null,
                 }}
               />
             );
