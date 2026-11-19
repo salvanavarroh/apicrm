@@ -52,6 +52,8 @@ export async function GET(request: NextRequest) {
       period_year: periodYear,
       period_month: periodMonth,
       amount: c.monthly_price as number,
+      // `monthly_price` está en USD desde nov-2026.
+      currency: "USD",
       due_date: dueDateStr,
       status: "pending" as const,
     }));

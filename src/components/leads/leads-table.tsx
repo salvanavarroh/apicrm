@@ -74,6 +74,9 @@ export type LeadsTableRow = {
   status_changed_at?: string | null;
   /** Última gestión real (nota, tarea, visita, mensaje o cambio de estado). */
   last_managed_at?: string | null;
+  /** Desde cuándo corre "sin gestión": la última gestión o el próximo paso
+   *  agendado, lo más tardío. Puede estar en el futuro (= al día). */
+  unmanaged_since?: string | null;
   last_contacted_at?: string | null;
   vehicle_model?: string | null;
   vehicle_version?: string | null;
@@ -659,7 +662,7 @@ export function LeadsTable({
                   <div className="flex items-center gap-2.5">
                     <UrgencyDot
                       status={row.status}
-                      lastManagedAt={row.last_managed_at}
+                      since={row.unmanaged_since ?? row.last_managed_at}
                     />
                     <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-accent/10 text-[11px] font-semibold text-accent">
                       {initials(row.first_name, row.last_name)}
@@ -865,7 +868,7 @@ function LeadCard({
           <span className="flex items-center gap-1.5">
             <UrgencyDot
               status={row.status}
-              lastManagedAt={row.last_managed_at}
+              since={row.unmanaged_since ?? row.last_managed_at}
             />
             <span className="truncate font-medium">
               {fullName(row.first_name, row.last_name) || "Sin nombre"}
@@ -969,17 +972,18 @@ function Cell({
  */
 function UrgencyDot({
   status,
-  lastManagedAt,
+  since,
 }: {
   status: LeadStatus;
   /** Se mide la GESTIÓN, no el tiempo en la etapa: un lead presupuestado que se
-   *  trabaja cada semana no cambia de estado y quedaba siempre en rojo. */
-  lastManagedAt?: string | null;
+   *  trabaja cada semana no cambia de estado y quedaba siempre en rojo. Es
+   *  `unmanaged_since`: con un próximo paso agendado a futuro, está al día. */
+  since?: string | null;
 }) {
-  if (!ACTIVE_STATUSES.includes(status) || !lastManagedAt) {
+  if (!ACTIVE_STATUSES.includes(status) || !since) {
     return <span aria-hidden className="size-1.5 shrink-0" />;
   }
-  const d = daysSince(lastManagedAt) ?? 0;
+  const d = Math.max(0, daysSince(since) ?? 0);
   const tone = d >= 7 ? "danger" : d >= 3 ? "warning" : "ok";
   const label =
     tone === "danger"

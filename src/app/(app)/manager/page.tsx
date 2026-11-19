@@ -113,7 +113,7 @@ export default async function ManagerHomePage() {
     baseCount().is("assigned_user_id", null),
     baseCount()
       .in("status", ACTIVE_STATUSES)
-      .lt("last_managed_at", inactiveCutoff),
+      .lt("unmanaged_since", inactiveCutoff),
   ]);
 
   const teamIds = (team ?? []).map((t) => t.id);
@@ -147,15 +147,15 @@ export default async function ManagerHomePage() {
     ? await supabase
         .from("leads")
         .select(
-          `id, first_name, last_name, status, last_managed_at,
+          `id, first_name, last_name, status, unmanaged_since,
            assignee:profiles!assigned_user_id (first_name, last_name)`,
         )
         .eq("company_id", cid!)
         .is("archived_at", null)
         .in("assigned_user_id", teamIds)
         .in("status", ACTIVE_STATUSES)
-        .lt("last_managed_at", inactiveCutoff)
-        .order("last_managed_at", { ascending: true })
+        .lt("unmanaged_since", inactiveCutoff)
+        .order("unmanaged_since", { ascending: true })
         .limit(6)
     : { data: [] };
 
@@ -380,7 +380,7 @@ export default async function ManagerHomePage() {
                               )
                             : "Sin asignar"}
                           {" · "}
-                          {daysAgoLabel(l.last_managed_at)}
+                          {daysAgoLabel(l.unmanaged_since)}
                         </span>
                       </span>
                       <LeadStatusBadge status={l.status} />

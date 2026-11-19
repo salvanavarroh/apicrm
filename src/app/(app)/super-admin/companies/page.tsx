@@ -29,6 +29,8 @@ type CompanyData = {
   logo_url: string | null;
   plan: CompanyPlan | null;
   monthly_price: number | null;
+  implementation_fee: number | null;
+  implementation_paid_at: string | null;
   subscription_starts_at: string | null;
   subscription_ends_at: string | null;
   created_at: string;
@@ -50,7 +52,7 @@ export default async function CompaniesPage({
     supabase
       .from("companies")
       .select(
-        "id, name, status, legal_name, cuit, phone, address, logo_url, plan, monthly_price, subscription_starts_at, subscription_ends_at, created_at",
+        "id, name, status, legal_name, cuit, phone, address, logo_url, plan, monthly_price, implementation_fee, implementation_paid_at, subscription_starts_at, subscription_ends_at, created_at",
       )
       .order("created_at", { ascending: false }),
     supabase
@@ -132,6 +134,8 @@ export default async function CompaniesPage({
       logo_url: c.logo_url,
       plan: c.plan,
       monthly_price: c.monthly_price,
+      implementation_fee: c.implementation_fee,
+      implementation_paid_at: c.implementation_paid_at,
       subscription_starts_at: c.subscription_starts_at,
       subscription_ends_at: c.subscription_ends_at,
       primaryAdmin: agg.primaryAdmin

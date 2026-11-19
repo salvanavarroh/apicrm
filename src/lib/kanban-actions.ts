@@ -27,6 +27,7 @@ const KANBAN_SELECT = `
   temperature,
   status_changed_at,
   last_managed_at,
+  unmanaged_since,
   assigned_user_id,
   branches:branch_id (name),
   product_types:product_type_id (name),
@@ -46,6 +47,7 @@ type KanbanRow = {
   temperature: KanbanLead["temperature"];
   status_changed_at: string | null;
   last_managed_at: string | null;
+  unmanaged_since: string | null;
   branches: { name: string } | null;
   product_types: { name: string } | null;
   assignee: { first_name: string | null; last_name: string | null } | null;
@@ -63,6 +65,7 @@ function toKanbanLead(l: KanbanRow): KanbanLead {
     temperature: l.temperature,
     status_changed_at: l.status_changed_at,
     last_managed_at: l.last_managed_at,
+    unmanaged_since: l.unmanaged_since,
     branch_name: l.branches?.name ?? null,
     product_type_name: l.product_types?.name ?? null,
     assignee_name: l.assignee

@@ -18,7 +18,7 @@ import { KpiCard } from "@/components/kpi-card";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { requireRole } from "@/lib/auth";
-import { formatARS } from "@/lib/format";
+import { formatARS, formatMoney, formatUSD } from "@/lib/format";
 
 function periodLabel(p: { period_year: number; period_month: number }) {
   const months = [
@@ -50,7 +50,7 @@ export default async function SuperAdminHomePage() {
     supabase
       .from("subscription_payments")
       .select(
-        "id, status, amount, due_date, period_year, period_month, company:companies!subscription_payments_company_id_fkey(id, name, phone, status, profiles!profiles_company_id_fkey(first_name, last_name, role))",
+        "id, status, amount, currency, due_date, period_year, period_month, company:companies!subscription_payments_company_id_fkey(id, name, phone, status, profiles!profiles_company_id_fkey(first_name, last_name, role))",
       )
       .order("due_date", { ascending: true }),
     admin.from("branches").select("id", { count: "exact", head: true }),
@@ -83,6 +83,7 @@ export default async function SuperAdminHomePage() {
     id: string;
     status: "pending" | "paid" | "overdue";
     amount: number;
+    currency: string;
     due_date: string;
     period_year: number;
     period_month: number;
@@ -144,7 +145,9 @@ export default async function SuperAdminHomePage() {
     .filter(
       (p) =>
         p.period_year === now.getUTCFullYear() &&
-        p.period_month === now.getUTCMonth() + 1,
+        p.period_month === now.getUTCMonth() + 1 &&
+        // Totales en USD: los pagos históricos en pesos no se mezclan.
+        p.currency === "USD",
     )
     .reduce((acc, p) => acc + Number(p.amount), 0);
 
@@ -271,7 +274,7 @@ export default async function SuperAdminHomePage() {
             Facturación mensual
           </div>
           <p className="text-3xl font-bold leading-none tracking-tight">
-            {formatARS(monthRevenue)}
+            {formatUSD(monthRevenue)}
           </p>
           <p className="mt-1 text-xs text-muted-foreground">
             Ingresos mensuales
@@ -323,7 +326,7 @@ export default async function SuperAdminHomePage() {
                         {p.company.phone ?? "—"}
                       </td>
                       <td className="px-4 py-3 text-muted-foreground">
-                        {formatARS(p.amount)}
+                        {formatMoney(p.amount, p.currency)}
                       </td>
                       <td className="px-4 py-3 text-muted-foreground">
                         {periodLabel(p)}

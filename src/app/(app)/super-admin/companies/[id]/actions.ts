@@ -7,7 +7,7 @@ import { z } from "zod";
 import { requireRole } from "@/lib/auth";
 import { notifyMotorbox } from "@/lib/motorbox/notify";
 import { createAdminClient } from "@/lib/supabase/admin";
-import type { Database } from "@/types/database";
+import { Constants, type Database } from "@/types/database";
 
 type CompanyUpdate = Database["public"]["Tables"]["companies"]["Update"];
 
@@ -77,13 +77,17 @@ const updateCompanySchema = z.object({
   phone: z.string().optional().or(z.literal("")),
   address: z.string().optional().or(z.literal("")),
   logo_url: z.string().url().optional().or(z.literal("")),
-  plan: z.enum(["inicial", "estandar", "personalizado"]).nullable().optional(),
+  plan: z.enum(Constants.public.Enums.company_plan).nullable().optional(),
   monthly_price: z
     .union([z.coerce.number().nonnegative(), z.literal("")])
     .optional(),
   subscription_starts_at: z.string().optional().or(z.literal("")),
   subscription_ends_at: z.string().optional().or(z.literal("")),
   status: z.enum(["pending", "active", "suspended"]).optional(),
+  implementation_fee: z
+    .union([z.coerce.number().nonnegative(), z.literal("")])
+    .optional(),
+  implementation_paid: z.boolean().optional(),
 });
 
 export type UpdateCompanyInput = z.input<typeof updateCompanySchema>;
@@ -91,7 +95,7 @@ export type UpdateCompanyInput = z.input<typeof updateCompanySchema>;
 export async function updateCompanyAsSuperAdmin(
   input: UpdateCompanyInput,
 ): Promise<{ ok: true } | { ok: false; message: string }> {
-  await requireRole(["super_admin"]);
+  const me = await requireRole(["super_admin"]);
   const parsed = updateCompanySchema.safeParse(input);
   if (!parsed.success) {
     return {
@@ -103,7 +107,7 @@ export async function updateCompanyAsSuperAdmin(
   // El estado ANTERIOR: sólo avisamos a Motorbox si realmente cambió.
   const { data: before } = await supabase
     .from("companies")
-    .select("status")
+    .select("status, implementation_paid_at")
     .eq("id", parsed.data.id)
     .maybeSingle();
 
@@ -123,6 +127,24 @@ export async function updateCompanyAsSuperAdmin(
     subscription_ends_at: parsed.data.subscription_ends_at || null,
   };
   if (parsed.data.status) payload.status = parsed.data.status;
+
+  // Implementación. La fecha de cobro se conserva si ya estaba cobrada: volver
+  // a guardar la ficha no tiene que mover cuándo se cobró.
+  if (parsed.data.implementation_fee !== undefined) {
+    const fee =
+      parsed.data.implementation_fee === ""
+        ? null
+        : Number(parsed.data.implementation_fee);
+    payload.implementation_fee = fee;
+    const shouldBePaid = !!parsed.data.implementation_paid && fee !== null && fee > 0;
+    if (!shouldBePaid) {
+      payload.implementation_paid_at = null;
+      payload.implementation_marked_by = null;
+    } else if (!before?.implementation_paid_at) {
+      payload.implementation_paid_at = new Date().toISOString();
+      payload.implementation_marked_by = me.id;
+    }
+  }
 
   const { error } = await supabase
     .from("companies")

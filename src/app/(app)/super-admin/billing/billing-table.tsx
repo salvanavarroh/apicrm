@@ -25,7 +25,12 @@ import {
   TabsList,
   TabsTrigger,
 } from "@/components/ui/tabs";
-import { formatARS } from "@/lib/format";
+import { formatMoney, formatUSD } from "@/lib/format";
+
+import {
+  ImplementationsView,
+  type ImplementationRow,
+} from "./implementations-view";
 
 import {
   CompanyStatusToggle,
@@ -41,6 +46,8 @@ export type BillingRow = {
   adminEmail: string;
   phone: string | null;
   amount: number;
+  /** Los pagos previos a nov-2026 son ARS; los nuevos, USD. */
+  currency: "ARS" | "USD";
   users: number;
   periodKey: string;   // YYYY-MM
   periodLabel: string; // "Junio 2026"
@@ -55,7 +62,16 @@ type PaymentStatusFilter = "all" | "pending" | "paid" | "overdue";
 // Root: 2 tabs (Mes actual / Histórico)
 // ============================================================================
 
-export function BillingTable({ rows }: { rows: BillingRow[] }) {
+export function BillingTable({
+  rows,
+  implementations,
+}: {
+  rows: BillingRow[];
+  implementations: ImplementationRow[];
+}) {
+  const implPending = implementations.filter(
+    (i) => (i.fee ?? 0) > 0 && !i.paidAt,
+  ).length;
   const todayKey = currentMonthKey();
   const currentRows = rows.filter((r) => r.periodKey === todayKey);
   const pendingCount = currentRows.filter(
@@ -74,6 +90,14 @@ export function BillingTable({ rows }: { rows: BillingRow[] }) {
           )}
         </TabsTrigger>
         <TabsTrigger value="history">Histórico</TabsTrigger>
+        <TabsTrigger value="implementations">
+          Implementaciones
+          {implPending > 0 && (
+            <span className="ml-2 inline-flex items-center justify-center rounded-full bg-warning/15 px-2 py-0.5 text-[10px] font-semibold text-warning-foreground">
+              {implPending} por cobrar
+            </span>
+          )}
+        </TabsTrigger>
       </TabsList>
 
       <TabsContent value="current">
@@ -82,6 +106,10 @@ export function BillingTable({ rows }: { rows: BillingRow[] }) {
 
       <TabsContent value="history">
         <HistoryView rows={rows} />
+      </TabsContent>
+
+      <TabsContent value="implementations">
+        <ImplementationsView rows={implementations} />
       </TabsContent>
     </Tabs>
   );
@@ -346,6 +374,8 @@ type Kpis = {
   pendingAmt: number;
   overdueAmt: number;
   count: number;
+  /** Pagos en pesos (históricos) que NO entran en los totales en USD. */
+  arsCount: number;
 };
 
 function computeKpis(rows: BillingRow[]): Kpis {
@@ -353,19 +383,33 @@ function computeKpis(rows: BillingRow[]): Kpis {
   let collected = 0;
   let pendingAmt = 0;
   let overdueAmt = 0;
+  let arsCount = 0;
   for (const r of rows) {
+    // No se suman monedas distintas: los totales son en USD.
+    if (r.currency !== "USD") {
+      arsCount++;
+      continue;
+    }
     billed += r.amount;
     if (r.paymentStatus === "paid") collected += r.amount;
     else if (r.paymentStatus === "overdue") overdueAmt += r.amount;
     else pendingAmt += r.amount;
   }
-  return { billed, collected, pendingAmt, overdueAmt, count: rows.length };
+  return {
+    billed,
+    collected,
+    pendingAmt,
+    overdueAmt,
+    count: rows.length - arsCount,
+    arsCount,
+  };
 }
 
 function BillingKpis({ kpis }: { kpis: Kpis }) {
   const pct =
     kpis.billed === 0 ? 0 : Math.round((kpis.collected / kpis.billed) * 100);
   return (
+    <div className="flex flex-col gap-2">
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
       <KpiTile
         label="Facturado"
@@ -391,6 +435,14 @@ function BillingKpis({ kpis }: { kpis: Kpis }) {
         hint="Requiere acción"
         tone="destructive"
       />
+    </div>
+      {kpis.arsCount > 0 && (
+        <p className="text-xs text-muted-foreground">
+          Totales en USD. {kpis.arsCount}{" "}
+          {kpis.arsCount === 1 ? "pago histórico" : "pagos históricos"} en pesos
+          (anteriores a nov-2026) se muestran en la tabla pero no se suman.
+        </p>
+      )}
     </div>
   );
 }
@@ -428,7 +480,7 @@ function KpiTile({
         {label}
       </span>
       <span className="text-2xl font-bold tracking-tight text-foreground">
-        {formatARS(value)}
+        {formatUSD(value)}
       </span>
       <span className="text-[11px] text-muted-foreground">{hint}</span>
     </Card>
@@ -500,7 +552,12 @@ function BillingRowsTable({
                   </td>
                 )}
                 <td className="px-4 py-3 text-right font-mono text-foreground">
-                  {formatARS(r.amount)}
+                  {formatMoney(r.amount, r.currency)}
+                  {r.currency === "ARS" && (
+                    <span className="ml-1 text-[10px] text-muted-foreground">
+                      ARS
+                    </span>
+                  )}
                 </td>
                 <td className="px-4 py-3 text-center text-foreground">
                   {r.users}

@@ -269,16 +269,20 @@ Código: `src/components/leads/leads-table.tsx`, `reassignLead` /
 ## 10. Creación de usuarios
 
 El **admin** crea usuarios desde *Usuarios → Crear usuario*
-(`InviteUserDialog`). El **gerente** crea vendedores desde *Equipo*
+(`InviteUserDialog`). El **super_admin** también puede dar de alta usuarios
+(admin, gerente, vendedor o proveedor) en cualquier concesionaria **sin entrar a
+la cuenta**: *Concesionarias → elegir la concesionaria → Crear usuario*. Es el
+mismo formulario y la misma invitación por email. Una concesionaria puede tener
+**más de un admin**: se agregan con *Crear usuario* eligiendo el rol Admin. El **gerente** crea vendedores desde *Equipo*
 (`InviteSellerDialog`). El flujo usa `generateLink` (no envía mail de Supabase)
 + **Resend** con template propio.
 
 | Rol a crear | Quién | Campos extra | Qué setea |
 |-------------|-------|--------------|-----------|
-| admin | admin | — | profile básico |
-| data_provider | admin | — | profile básico |
-| manager | admin | sucursales + tipos + **puede descargar base** | `managements`, `user_product_types`, `can_export_leads` |
-| **sales** | admin **o** gerente | gerente + sucursal + tipos (+ comisión si lo crea el gerente) | `manager_id`, `branch_id`, `user_product_types` |
+| admin | admin o super_admin | — | profile básico |
+| data_provider | admin o super_admin | — | profile básico |
+| manager | admin o super_admin | sucursales + tipos + **puede descargar base** | `managements`, `user_product_types`, `can_export_leads` |
+| **sales** | admin, super_admin **o** gerente | gerente + sucursal + tipos (+ comisión si lo crea el gerente) | `manager_id`, `branch_id`, `user_product_types` |
 
 Reglas:
 - Para **vendedor** (desde admin): el gerente elegido debe ser de la empresa y
@@ -326,12 +330,15 @@ Código: `supabase/migrations/20260515111906_sprint4_leads.sql` (+ helpers
 
 ## 12. Impersonación del super_admin ("Acceder como")
 
-El super_admin puede iniciar sesión **como** un admin/gerente para destrabar
-cosas. Es una sesión **real** (la RLS aplica como ese usuario).
+El super_admin puede iniciar sesión **como** cualquier usuario activo de una
+concesionaria (admin, gerente, supervisor, vendedor o proveedor) para ver lo que
+ve o destrabar cosas. Para dar de alta usuarios no hace falta: eso se hace desde
+el detalle de la concesionaria con *Crear usuario*. Es una sesión **real** (la RLS aplica como ese usuario).
 
 Flujo:
-1. Botón "Acceder como" en el detalle de la empresa (lista de usuarios), visible
-   para usuarios `admin`/`manager` **activos**.
+1. Botón **"Acceder"** en el detalle de la concesionaria: al lado de cada
+   admin en el encabezado, en cada usuario de la lista de cada sucursal y en
+   "Ver lista de usuarios". Visible para usuarios **activos**.
 2. Se genera un magic-link del usuario destino y se verifica server-side
    (`verifyOtp`) → quedan las cookies de sesión de ese usuario.
 3. La sesión original del super_admin se guarda en una cookie httpOnly
@@ -542,3 +549,42 @@ Migraciones aplicadas al piloto: `20260624120000_supervisor_role_campaign_origin
 `20260625130000_leads_import_fields`. Además se **backfilleó** el ledger
 `schema_migrations` (12 migraciones de sprints 9–14 estaban aplicadas al schema
 pero sin registrar).
+
+---
+
+## 20. Presupuestos (cotizaciones)
+
+Los presupuestos se arman **desde la ficha del lead**, y quedan atados a ese
+lead. Los arma el **vendedor** asignado.
+
+**Cómo armar un presupuesto:**
+1. Abrí el lead (*Mis leads → Abrir detalle*).
+2. En la tarjeta **Presupuestos**, tocá **Generar**.
+3. Elegí la modalidad arriba: **Contado**, **Financiado** o **Plan de ahorro**.
+4. **Vehículo:** marca, modelo, versión y color. Si la concesionaria cargó lista
+   de precios, usá **"Cargar desde lista de precios"** y elegí el modelo: se
+   completan el precio base y los datos del vehículo.
+5. **Cálculo:** precio base, descuento, gastos administrativos y, si entrega un
+   auto usado, su valor. El **Resumen** muestra el subtotal y el total a pagar.
+   - *Financiado:* anticipo, monto a financiar, cantidad de cuotas, TNA y CFT.
+     El valor de la cuota y los intereses se calculan solos.
+   - *Plan de ahorro:* nombre del plan, cuotas totales, cuota inicial y valor de
+     la cuota.
+6. **Validez y notas:** fecha "Válido hasta" y observaciones para el cliente.
+7. **Vista previa** para ver cómo queda, y **Generar cotización** para crearlo.
+
+**Cómo enviarlo:** el presupuesto es un **link** que el cliente abre desde el
+celular (con su PDF). Desde el presupuesto generado tenés los botones
+**WhatsApp** (abre el chat con el link) y **Email** (lo manda desde tu correo).
+Enviarlo queda registrado.
+
+**Qué pasa con el lead:** al generar el primer presupuesto el lead pasa solo a
+estado **Presupuestado**. Un lead puede tener varios presupuestos; se listan en
+la tarjeta *Presupuestos* de la ficha, numerados.
+
+**Desde un presupuesto se inicia la venta**: cuando el cliente acepta, se
+registra la venta y queda pendiente de aprobación del gerente.
+
+Código: `src/app/(app)/sales/leads/[id]/quote/new/quote-builder.tsx`,
+`src/app/(app)/sales/leads/[id]/quote/actions.ts` (`createQuote`,
+`markQuoteSent`), link público en `src/app/q/[token]/route.ts`.

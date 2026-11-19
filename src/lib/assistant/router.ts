@@ -150,7 +150,10 @@ export const ROUTER_RULES: Rule[] = [
     name: "datos-tareas",
     route: "datos",
     tool: "misTareas",
-    test: /\b((mis|que) (tareas|visitas)|tengo (tareas|visitas|algo) (hoy|manana|pendiente)|agenda de hoy|que tengo (hoy|manana)|pendientes de hoy|vencidas)\b/,
+    // "qué tengo pendiente (de hacer)", "qué tengo para hacer hoy", "qué debo
+    // hacer", "qué tengo retrasado": todas se contestaban desde la base de
+    // conocimiento y terminaban en "no lo encontré" (gaps de sep y nov-2026).
+    test: /\b((mis|que) (tareas|visitas)|tengo (tareas|visitas|algo) (hoy|manana|pendiente)|agenda de hoy|que tengo (hoy|manana|pendientes?|atrasad[oa]s?|retrasad[oa]s?|vencid[oa]s?)|(que|algo) (tengo|me queda|debo|tendria) (que |para )?hacer|pendientes de hoy|tengo pendientes?|mis pendientes|vencidas)\b/,
   },
   {
     name: "datos-venta",

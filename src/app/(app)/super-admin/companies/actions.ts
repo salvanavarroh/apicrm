@@ -6,6 +6,7 @@ import { z } from "zod";
 import { requireRole } from "@/lib/auth";
 import { inviteUserAtomic } from "@/lib/email/invitations";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { Constants } from "@/types/database";
 
 const inputSchema = z.object({
   company: z.object({
@@ -17,15 +18,16 @@ const inputSchema = z.object({
   billing: z.object({
     cuit: z.string().optional().or(z.literal("")),
     legal_name: z.string().optional().or(z.literal("")),
-    plan: z
-      .enum(["inicial", "estandar", "personalizado"])
-      .nullable()
-      .optional(),
+    plan: z.enum(Constants.public.Enums.company_plan).nullable().optional(),
     monthly_price: z
       .union([z.coerce.number().nonnegative(), z.literal("")])
       .optional(),
     subscription_starts_at: z.string().optional().or(z.literal("")),
     subscription_ends_at: z.string().optional().or(z.literal("")),
+    implementation_fee: z
+      .union([z.coerce.number().nonnegative(), z.literal("")])
+      .optional(),
+    implementation_paid: z.boolean().optional(),
   }),
   admin: z.object({
     email: z.string().email(),
@@ -48,7 +50,7 @@ function emptyToNull<T extends string | number | undefined>(value: T) {
 export async function createCompanyWithAdmin(
   raw: CreateCompanyInput,
 ): Promise<CreateCompanyResult> {
-  await requireRole(["super_admin"]);
+  const me = await requireRole(["super_admin"]);
 
   const parsed = inputSchema.safeParse(raw);
   if (!parsed.success) {
@@ -75,6 +77,19 @@ export async function createCompanyWithAdmin(
       cuit: emptyToNull(billing.cuit) as string | null,
       plan: billing.plan ?? null,
       monthly_price: emptyToNull(billing.monthly_price) as number | null,
+      implementation_fee: emptyToNull(billing.implementation_fee) as
+        | number
+        | null,
+      // Bonificada (0) no tiene nada que cobrar: no se marca fecha de cobro.
+      ...(billing.implementation_paid &&
+      billing.implementation_fee !== "" &&
+      billing.implementation_fee !== undefined &&
+      Number(billing.implementation_fee) > 0
+        ? {
+            implementation_paid_at: new Date().toISOString(),
+            implementation_marked_by: me.id,
+          }
+        : {}),
       subscription_starts_at: emptyToNull(billing.subscription_starts_at) as
         | string
         | null,

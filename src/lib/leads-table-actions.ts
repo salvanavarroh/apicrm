@@ -43,6 +43,7 @@ const TABLE_SELECT = `
   created_at,
   status_changed_at,
   last_managed_at,
+  unmanaged_since,
   last_contacted_at,
   branches:branch_id (name),
   product_types:product_type_id (name),
@@ -61,9 +62,10 @@ const ACTIVE_STATUSES: LeadStatus[] = [
 ];
 
 // Días SIN GESTIÓN a partir de los cuales un lead activo se pone en rojo. Se
-// mide con `last_managed_at`, no con `status_changed_at`: un lead presupuestado
-// que se trabaja todas las semanas no cambia de estado, y con la cuenta vieja
-// quedaba marcado como abandonado para siempre.
+// mide con `unmanaged_since` (la última gestión o el próximo paso agendado, lo
+// más tardío), no con `status_changed_at`: un lead presupuestado que se trabaja
+// todas las semanas no cambia de estado, y con la cuenta vieja quedaba marcado
+// como abandonado para siempre. Con un seguimiento agendado a futuro, está al día.
 const STALE_DAYS = 7;
 
 export type LeadsTableScope = { archived?: boolean };
@@ -114,6 +116,7 @@ type TableRow = {
   created_at: string;
   status_changed_at: string;
   last_managed_at: string;
+  unmanaged_since: string;
   last_contacted_at: string | null;
   branches: { name: string } | null;
   product_types: { name: string } | null;
@@ -142,6 +145,7 @@ function toRow(l: TableRow): LeadsTableRow {
     created_at: l.created_at,
     status_changed_at: l.status_changed_at,
     last_managed_at: l.last_managed_at,
+    unmanaged_since: l.unmanaged_since,
     last_contacted_at: l.last_contacted_at,
   };
 }
@@ -216,7 +220,7 @@ function applyFilters(query: Query, f: LeadsTableFilters): Query {
     const cut = new Date(
       Date.now() - STALE_DAYS * 24 * 60 * 60 * 1000,
     ).toISOString();
-    q = q.in("status", ACTIVE_STATUSES).lt("last_managed_at", cut);
+    q = q.in("status", ACTIVE_STATUSES).lt("unmanaged_since", cut);
   }
   return q;
 }
@@ -297,7 +301,7 @@ export async function fetchLeadsSummary(
       count((q) => q),
       count((q) => q.is("assigned_user_id", null)),
       count((q) =>
-        q.in("status", ACTIVE_STATUSES).lt("last_managed_at", staleCut),
+        q.in("status", ACTIVE_STATUSES).lt("unmanaged_since", staleCut),
       ),
       count((q) => q.in("status", ACTIVE_STATUSES).is("temperature", null)),
       ...statuses.map((s) => count((q) => q.eq("status", s))),

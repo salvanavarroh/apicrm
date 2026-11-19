@@ -28,6 +28,8 @@ import {
 import { PlanSelect } from "@/components/companies/plan-select";
 import type { CompanyPlan } from "@/lib/plans";
 
+import { ImplementationFields } from "@/components/companies/implementation-fields";
+
 import { updateCompanyAsSuperAdmin } from "./actions";
 
 type Initial = {
@@ -40,6 +42,8 @@ type Initial = {
   logo_url: string | null;
   plan: CompanyPlan | null;
   monthly_price: number | null;
+  implementation_fee: number | null;
+  implementation_paid_at: string | null;
   subscription_starts_at: string | null;
   subscription_ends_at: string | null;
   status: "pending" | "active" | "suspended";
@@ -69,6 +73,10 @@ export function EditCompanyAsSuperAdminDialog({
   const [monthlyPrice, setMonthlyPrice] = useState(
     initial.monthly_price !== null ? String(initial.monthly_price) : "",
   );
+  const [implFee, setImplFee] = useState(
+    initial.implementation_fee !== null ? String(initial.implementation_fee) : "",
+  );
+  const [implPaid, setImplPaid] = useState(!!initial.implementation_paid_at);
   const [startsAt, setStartsAt] = useState(initial.subscription_starts_at ?? "");
   const [endsAt, setEndsAt] = useState(initial.subscription_ends_at ?? "");
   const [status, setStatus] = useState<"pending" | "active" | "suspended">(
@@ -88,6 +96,12 @@ export function EditCompanyAsSuperAdminDialog({
       setMonthlyPrice(
         initial.monthly_price !== null ? String(initial.monthly_price) : "",
       );
+      setImplFee(
+        initial.implementation_fee !== null
+          ? String(initial.implementation_fee)
+          : "",
+      );
+      setImplPaid(!!initial.implementation_paid_at);
       setStartsAt(initial.subscription_starts_at ?? "");
       setEndsAt(initial.subscription_ends_at ?? "");
       setStatus(initial.status);
@@ -107,6 +121,8 @@ export function EditCompanyAsSuperAdminDialog({
         address,
         plan,
         monthly_price: monthlyPrice,
+        implementation_fee: implFee,
+        implementation_paid: implPaid,
         subscription_starts_at: startsAt,
         subscription_ends_at: endsAt,
         status,
@@ -185,18 +201,39 @@ export function EditCompanyAsSuperAdminDialog({
 
           <div className="flex flex-col gap-1.5">
             <Label>Plan</Label>
-            <PlanSelect value={plan} onChange={setPlan} />
+            <PlanSelect
+              value={plan}
+              onChange={setPlan}
+              onPicked={(def) => {
+                // Cambiar de plan propone el precio de lista; la
+                // implementación sólo si todavía no se había cargado.
+                if (def.priceUsd !== null) setMonthlyPrice(String(def.priceUsd));
+                if (implFee === "" && def.implementationUsd !== null) {
+                  setImplFee(String(def.implementationUsd));
+                }
+              }}
+            />
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="ec-price">Precio mensual a cobrar (ARS)</Label>
+            <Label htmlFor="ec-price">Precio mensual a cobrar (USD)</Label>
             <MoneyInput
               id="ec-price"
+              prefix="US$"
               placeholder="0"
               value={monthlyPrice}
               onValueChange={setMonthlyPrice}
             />
           </div>
+
+          <ImplementationFields
+            idPrefix="ec-impl"
+            fee={implFee}
+            onFeeChange={setImplFee}
+            paid={implPaid}
+            onPaidChange={setImplPaid}
+            paidAt={initial.implementation_paid_at}
+          />
 
           <div className="grid grid-cols-2 gap-3">
             <div className="flex flex-col gap-1.5">

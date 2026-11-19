@@ -179,6 +179,42 @@ const cases: Case[] = [
     expectUrgency: "today",
   },
   {
+    // Caso real 19/11/2026 (Karina Cárdenas): contactado hace 10 días con el
+    // seguimiento ya agendado. No es "volvé a contactarlo": está al día.
+    name: "contactado hace 10 días con tarea agendada en 5 días → al día",
+    input: {
+      lead: lead({
+        status: "contacted",
+        last_contacted_at: daysAgo(10),
+        last_managed_at: daysAgo(10),
+        status_changed_at: daysAgo(10),
+      }),
+      tasks: [
+        {
+          title: "Seguimiento",
+          due_date: daysAhead(5).slice(0, 10),
+          completed_at: null,
+        },
+      ],
+    },
+    expectKind: "wait",
+    expectUrgency: "none",
+  },
+  {
+    name: "tarea que vence HOY cuenta como próximo paso agendado",
+    input: {
+      lead: lead({ status: "contacted", last_contacted_at: daysAgo(10) }),
+      tasks: [
+        {
+          title: "Llamar",
+          due_date: new Date(NOW).toISOString().slice(0, 10),
+          completed_at: null,
+        },
+      ],
+    },
+    expectKind: "task",
+  },
+  {
     name: "contacto reciente pero sin temperatura → calificar",
     input: { lead: lead({ status: "contacted", temperature: null }) },
     expectKind: "qualify",

@@ -23,7 +23,7 @@ import { KpiCard } from "@/components/kpi-card";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { requireRole } from "@/lib/auth";
-import { formatARS } from "@/lib/format";
+import { formatUSD } from "@/lib/format";
 import { planLabel } from "@/lib/plans";
 
 import { CallCenterSettingsCard } from "@/components/inbox/call-center-settings";
@@ -405,9 +405,9 @@ export default async function AdminCompanyPage() {
           <Field label="CUIT" value={company.cuit} />
           <Field label="Plan" value={planLabel(company.plan)} />
           <Field
-            label="Precio mensual (ARS)"
+            label="Precio mensual"
             value={
-              company.monthly_price !== null ? formatARS(company.monthly_price) : null
+              company.monthly_price !== null ? formatUSD(company.monthly_price) : null
             }
           />
           <Field

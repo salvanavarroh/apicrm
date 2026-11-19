@@ -43,8 +43,11 @@ export type KanbanLead = {
   product_type_name: string | null;
   assignee_name: string | null;
   status_changed_at: string | null;
-  /** Última gestión real: es lo que mide el reloj y el punto de la tarjeta. */
+  /** Última gestión real: es lo que muestra el reloj de la tarjeta. */
   last_managed_at: string | null;
+  /** Desde cuándo corre "sin gestión": la última gestión o el próximo paso
+   *  agendado, lo más tardío. Es lo que mide el punto de la tarjeta. */
+  unmanaged_since?: string | null;
   // Mensajes sin responder (WhatsApp/IG/FB) del lead. >0 → badge en la tarjeta.
   unread: number;
 };
@@ -415,10 +418,12 @@ function Card({
  * Sólo en estados activos.
  */
 function StaleDot({ lead }: { lead: KanbanLead }) {
-  if (!KANBAN_ACTIVE.includes(lead.status) || !lead.last_managed_at) {
+  const since = lead.unmanaged_since ?? lead.last_managed_at;
+  if (!KANBAN_ACTIVE.includes(lead.status) || !since) {
     return null;
   }
-  const days = daysSince(lead.last_managed_at);
+  // Con un próximo paso agendado a futuro da negativo: está al día.
+  const days = daysSince(since);
   if (days < 3) return null; // Al día: no agregamos ruido visual.
   return (
     <span

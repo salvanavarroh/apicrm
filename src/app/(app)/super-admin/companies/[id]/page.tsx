@@ -13,7 +13,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { PlanBadge } from "@/components/companies/plan-select";
-import { planPriceLabel } from "@/lib/plans";
+import { formatUSD } from "@/lib/format";
+import { planPriceLabel, planUsersLabel } from "@/lib/plans";
 
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -55,7 +56,7 @@ export default async function CompanyDetailPage({
       supabase
         .from("companies")
         .select(
-          "id, name, legal_name, cuit, phone, address, logo_url, plan, monthly_price, subscription_starts_at, subscription_ends_at, status, created_at",
+          "id, name, legal_name, cuit, phone, address, logo_url, plan, monthly_price, implementation_fee, implementation_paid_at, subscription_starts_at, subscription_ends_at, status, created_at",
         )
         .eq("id", id)
         .maybeSingle(),
@@ -217,7 +218,8 @@ export default async function CompanyDetailPage({
             </h1>
             <PlanBadge plan={company.plan} />
             <span className="text-xs text-muted-foreground">
-              {planPriceLabel(company.plan)} de lista
+              {planPriceLabel(company.plan)} de lista ·{" "}
+              {planUsersLabel(company.plan)}
             </span>
           </div>
           <div className="flex flex-col gap-1 border-l-[3px] border-accent pl-3 text-sm text-muted-foreground">
@@ -253,6 +255,29 @@ export default async function CompanyDetailPage({
               </p>
             )}
             <p className="text-xs">
+              Implementación:{" "}
+              {company.implementation_fee === null ? (
+                "sin cargar"
+              ) : Number(company.implementation_fee) === 0 ? (
+                "bonificada"
+              ) : (
+                <>
+                  {formatUSD(company.implementation_fee)} ·{" "}
+                  <span
+                    className={
+                      company.implementation_paid_at
+                        ? "text-success"
+                        : "text-warning-foreground"
+                    }
+                  >
+                    {company.implementation_paid_at
+                      ? "cobrada"
+                      : "pendiente de cobro"}
+                  </span>
+                </>
+              )}
+            </p>
+            <p className="text-xs">
               Alta:{" "}
               {new Date(company.created_at).toLocaleDateString("es-AR", {
                 day: "numeric",
@@ -277,6 +302,11 @@ export default async function CompanyDetailPage({
               monthly_price: company.monthly_price
                 ? Number(company.monthly_price)
                 : null,
+              implementation_fee:
+                company.implementation_fee !== null
+                  ? Number(company.implementation_fee)
+                  : null,
+              implementation_paid_at: company.implementation_paid_at,
               subscription_starts_at: company.subscription_starts_at,
               subscription_ends_at: company.subscription_ends_at,
               status: company.status,

@@ -8,20 +8,22 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import {
+  implementationLabel,
   planDefinition,
   planPriceLabel,
+  planUsersLabel,
   selectablePlans,
   type CompanyPlan,
+  type PlanDefinition,
 } from "@/lib/plans";
 
 // ============================================================================
 // Selector de plan de la concesionaria (panel del SuperAdmin).
 //
-// Muestra el precio de LISTA del plan como referencia pero NO autocompleta el
-// campo "Precio mensual a cobrar": el precio de lista está definido en USD y el
-// importe a facturar hoy se muestra en pesos. Autocompletar mezclaría monedas y
-// dejaría facturas mal. Cuando se defina la moneda de facturación, esto pasa a
-// autocompletar en una línea.
+// Todo en USD: el precio de lista y el importe a facturar están en la misma
+// moneda, así que quien usa el selector recibe la definición completa del plan
+// (`onPicked`) para autocompletar importe e implementación. Los dos quedan
+// editables: el de lista es una referencia, no una obligación.
 // ============================================================================
 
 const NONE = "none";
@@ -29,10 +31,13 @@ const NONE = "none";
 export function PlanSelect({
   value,
   onChange,
+  onPicked,
   disabled,
 }: {
   value: CompanyPlan | null;
   onChange: (plan: CompanyPlan | null) => void;
+  /** Se llama sólo cuando el usuario ELIGE un plan (no al montar). */
+  onPicked?: (plan: PlanDefinition) => void;
   disabled?: boolean;
 }) {
   const options = selectablePlans(value);
@@ -42,7 +47,12 @@ export function PlanSelect({
     <div className="flex flex-col gap-1.5">
       <Select
         value={value ?? NONE}
-        onValueChange={(v) => onChange(v === NONE ? null : (v as CompanyPlan))}
+        onValueChange={(v) => {
+          const next = v === NONE ? null : (v as CompanyPlan);
+          onChange(next);
+          const def = planDefinition(next);
+          if (def && onPicked) onPicked(def);
+        }}
         disabled={disabled}
       >
         <SelectTrigger>
@@ -53,7 +63,7 @@ export function PlanSelect({
           {options.map((p) => (
             <SelectItem key={p.key} value={p.key}>
               {p.label}
-              {p.priceUsd !== null && ` — USD ${p.priceUsd}/mes`}
+              {` — ${planPriceLabel(p.key)}`}
             </SelectItem>
           ))}
         </SelectContent>
@@ -61,7 +71,9 @@ export function PlanSelect({
       {current && (
         <p className="text-xs text-muted-foreground">
           <span className="font-medium text-foreground">
-            Precio de lista: {planPriceLabel(current.key)}
+            Lista: {planPriceLabel(current.key)} ·{" "}
+            {planUsersLabel(current.key)} · Implementación{" "}
+            {implementationLabel(current.implementationUsd).toLowerCase()}
           </span>{" "}
           · {current.description}
         </p>

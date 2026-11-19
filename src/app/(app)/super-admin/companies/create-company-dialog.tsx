@@ -19,7 +19,9 @@ import { Input } from "@/components/ui/input";
 import { MoneyInput } from "@/components/ui/money-input";
 import { Stepper } from "@/components/stepper";
 
+import { ImplementationFields } from "@/components/companies/implementation-fields";
 import { PlanSelect } from "@/components/companies/plan-select";
+import { Constants } from "@/types/database";
 
 import { createCompanyWithAdmin } from "./actions";
 
@@ -33,8 +35,10 @@ const companySchema = z.object({
 const billingSchema = z.object({
   cuit: z.string().optional(),
   legal_name: z.string().optional(),
-  plan: z.enum(["inicial", "estandar", "personalizado"]).nullable().optional(),
+  plan: z.enum(Constants.public.Enums.company_plan).nullable().optional(),
   monthly_price: z.string().optional(),
+  implementation_fee: z.string().optional(),
+  implementation_paid: z.boolean().optional(),
   subscription_starts_at: z.string().optional(),
   subscription_ends_at: z.string().optional(),
 });
@@ -70,9 +74,11 @@ const initialStart = todayIso();
 const emptyBilling: BillingData = {
   cuit: "",
   legal_name: "",
-  // El plan de lista es el default de un alta nueva.
-  plan: "estandar",
+  // Sin plan por defecto: elegirlo autocompleta importe e implementación.
+  plan: null,
   monthly_price: "",
+  implementation_fee: "",
+  implementation_paid: false,
   subscription_starts_at: initialStart,
   subscription_ends_at: plusDaysIso(initialStart, 30),
 };
@@ -337,13 +343,26 @@ function BillingStep({
         <PlanSelect
           value={data.plan ?? null}
           onChange={(plan) => setData({ ...data, plan })}
+          onPicked={(def) =>
+            setData({
+              ...data,
+              plan: def.key,
+              monthly_price:
+                def.priceUsd !== null ? String(def.priceUsd) : "",
+              implementation_fee:
+                def.implementationUsd !== null
+                  ? String(def.implementationUsd)
+                  : "",
+            })
+          }
         />
       </Field>
       <Field
-        label="Precio mensual a cobrar (ARS)"
+        label="Precio mensual a cobrar (USD)"
         error={errors.monthly_price}
       >
         <MoneyInput
+          prefix="US$"
           placeholder="0"
           value={data.monthly_price ?? ""}
           onValueChange={(v) =>
@@ -351,6 +370,13 @@ function BillingStep({
           }
         />
       </Field>
+      <ImplementationFields
+        idPrefix="cc-impl"
+        fee={data.implementation_fee ?? ""}
+        onFeeChange={(v) => setData({ ...data, implementation_fee: v })}
+        paid={data.implementation_paid ?? false}
+        onPaidChange={(v) => setData({ ...data, implementation_paid: v })}
+      />
       <div className="grid grid-cols-2 gap-3">
         <Field
           label="Fecha de alta"

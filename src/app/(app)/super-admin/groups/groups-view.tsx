@@ -47,7 +47,7 @@ export type FreeCompany = { id: string; name: string };
 function money(n: number): string {
   return new Intl.NumberFormat("es-AR", {
     style: "currency",
-    currency: "ARS",
+    currency: "USD",
     maximumFractionDigits: 0,
   }).format(n || 0);
 }
@@ -275,7 +275,7 @@ function CreateGroupDialog({
           <Field label="CUIT">
             <Input value={form.cuit} onChange={(e) => set("cuit", e.target.value)} />
           </Field>
-          <Field label="Precio mensual (ARS)">
+          <Field label="Precio mensual (USD)">
             <Input
               type="number"
               value={form.monthly_price}

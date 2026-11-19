@@ -5,11 +5,13 @@ import { requireRole } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 import { BillingTable, type BillingRow } from "./billing-table";
+import type { ImplementationRow } from "./implementations-view";
 
 type PaymentRow = {
   id: string;
   status: "pending" | "paid" | "overdue";
   amount: number;
+  currency: string;
   due_date: string;
   period_year: number;
   period_month: number;
@@ -34,13 +36,28 @@ export default async function BillingPage() {
   const { data: payments } = await admin
     .from("subscription_payments")
     .select(
-      `id, status, amount, due_date, period_year, period_month, paid_at,
+      `id, status, amount, currency, due_date, period_year, period_month, paid_at,
        company:companies!subscription_payments_company_id_fkey(
          id, name, phone, status, subscription_starts_at, subscription_ends_at,
          profiles!profiles_company_id_fkey(id, first_name, last_name, role, status)
        )`,
     )
     .order("due_date", { ascending: false });
+
+  // Implementaciones: todas las concesionarias, cargadas o no, para ver cuáles
+  // faltan cargar.
+  const { data: companiesImpl } = await admin
+    .from("companies")
+    .select("id, name, plan, implementation_fee, implementation_paid_at, created_at")
+    .order("created_at", { ascending: false });
+  const implementations: ImplementationRow[] = (companiesImpl ?? []).map((c) => ({
+    companyId: c.id,
+    companyName: c.name,
+    plan: c.plan,
+    fee: c.implementation_fee === null ? null : Number(c.implementation_fee),
+    paidAt: c.implementation_paid_at,
+    createdAt: c.created_at,
+  }));
 
   // Emails de los admins.
   const { data: usersList } = await admin.auth.admin.listUsers({ perPage: 1000 });
@@ -88,6 +105,7 @@ export default async function BillingPage() {
           : "—",
         phone: p.company.phone,
         amount: Number(p.amount),
+        currency: p.currency === "ARS" ? "ARS" : "USD",
         users: activeUsers,
         periodKey,
         periodLabel,
@@ -108,7 +126,7 @@ export default async function BillingPage() {
         </p>
       </header>
 
-      {rows.length === 0 ? (
+      {rows.length === 0 && implementations.length === 0 ? (
         <Card className="flex flex-col items-center justify-center gap-3 px-6 py-16 text-center">
           <Receipt className="size-7 text-muted-foreground" />
           <p className="text-sm text-muted-foreground">
@@ -117,7 +135,7 @@ export default async function BillingPage() {
           </p>
         </Card>
       ) : (
-        <BillingTable rows={rows} />
+        <BillingTable rows={rows} implementations={implementations} />
       )}
     </div>
   );

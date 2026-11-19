@@ -55,6 +55,7 @@ export function LeadIdentityHeader({
   temperature,
   createdAt,
   lastManagedAt,
+  unmanagedSince,
   lastContactedAt,
   phone,
   email,
@@ -73,6 +74,9 @@ export function LeadIdentityHeader({
   /** Última gestión real: nota, tarea, visita, mensaje o cambio de estado. Es lo
    *  que mide "sin gestión" — NO el tiempo en la etapa del pipeline. */
   lastManagedAt?: string | null;
+  /** Desde cuándo corre "sin gestión": la última gestión o el próximo paso
+   *  agendado, lo más tardío. Si está en el futuro, el lead está al día. */
+  unmanagedSince?: string | null;
   lastContactedAt?: string | null;
   phone: string | null;
   email: string | null;
@@ -95,7 +99,7 @@ export function LeadIdentityHeader({
 }) {
   const age = daysSince(createdAt);
   const stale = ACTIVE_STATUSES.includes(status)
-    ? daysSince(lastManagedAt)
+    ? daysSince(unmanagedSince ?? lastManagedAt)
     : null;
   const contacted = daysSince(lastContactedAt);
   const name = fullName(firstName, lastName) || "Sin nombre";

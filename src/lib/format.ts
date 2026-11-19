@@ -49,3 +49,11 @@ export function formatMoney(
     return `${code} ${n.toLocaleString("es-AR")}`;
   }
 }
+
+/** Importes de la plataforma (planes, facturación, implementación): USD. */
+export function formatUSD(
+  value: number | string | null | undefined,
+  opts?: { withDecimals?: boolean },
+): string {
+  return formatMoney(value, "USD", opts);
+}

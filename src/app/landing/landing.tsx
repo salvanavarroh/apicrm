@@ -511,6 +511,11 @@ function BulletItem({ children }: { children: React.ReactNode }) {
 // Footer
 // ────────────────────────────────────────────────────────────────
 
+const CONTACT_PHONES = [
+  { country: "Argentina", tel: "+5491131627510", display: "+54 9 11 3162-7510" },
+  { country: "Chile", tel: "+56974502809", display: "+56 9 7450 2809" },
+];
+
 function Footer() {
   return (
     <footer className="bg-[#07090c]">
@@ -536,9 +541,24 @@ function Footer() {
             <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-white/55">
               Contacto
             </span>
-            <span className="text-[13px] text-white/65">hola@api-crm.com</span>
-            <span className="text-[13px] text-white/65">+54 11 1234 5678</span>
-            <span className="text-[13px] text-white/65">Buenos Aires, AR</span>
+            <a
+              href="mailto:consultas@apicrm.ai"
+              className="text-[13px] text-white/65 transition hover:text-white"
+            >
+              consultas@apicrm.ai
+            </a>
+            {CONTACT_PHONES.map((p) => (
+              <a
+                key={p.tel}
+                href={`https://wa.me/${p.tel.replace("+", "")}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex flex-col text-[13px] text-white/65 transition hover:text-white"
+              >
+                <span className="text-[11px] text-white/40">{p.country}</span>
+                {p.display}
+              </a>
+            ))}
           </div>
         </div>
 

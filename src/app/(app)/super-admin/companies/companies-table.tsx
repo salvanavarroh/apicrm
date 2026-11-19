@@ -32,6 +32,8 @@ export type CompanyRow = {
   logo_url: string | null;
   plan: CompanyPlan | null;
   monthly_price: number | null;
+  implementation_fee: number | null;
+  implementation_paid_at: string | null;
   subscription_starts_at: string | null;
   subscription_ends_at: string | null;
   primaryAdmin: string;
@@ -177,6 +179,11 @@ export function CompaniesTable({ rows }: { rows: CompanyRow[] }) {
                         monthly_price: c.monthly_price
                           ? Number(c.monthly_price)
                           : null,
+                        implementation_fee:
+                          c.implementation_fee !== null
+                            ? Number(c.implementation_fee)
+                            : null,
+                        implementation_paid_at: c.implementation_paid_at,
                         subscription_starts_at: c.subscription_starts_at,
                         subscription_ends_at: c.subscription_ends_at,
                         status: c.status,

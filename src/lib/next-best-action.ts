@@ -321,13 +321,28 @@ export function nextBestAction(
     }
   }
 
+  // ¿Hay un próximo paso agendado? Tarea pendiente que vence hoy o más
+  // adelante, o visita futura. Se compara la FECHA local (Argentina) contra
+  // `due_date`: `new Date("2026-11-24")` es medianoche UTC, o sea las 21 h del
+  // día anterior acá, y una tarea de hoy figuraba vencida desde anoche.
+  const todayKey = new Date(now).toLocaleDateString("en-CA", {
+    timeZone: "America/Argentina/Buenos_Aires",
+  });
+  const hasFuture =
+    tasks.some(
+      (t) => !t.completed_at && t.due_date && t.due_date.slice(0, 10) >= todayKey,
+    ) || upcoming.length > 0;
+
   // --- 7. Contactado pero frenado ---------------------------------------
+  // Si el próximo paso ya está agendado, no hay que "volver a contactarlo": el
+  // vendedor ya decidió cuándo. Caso real (19/11/2026): contactado el 9/11 con
+  // seguimiento agendado para el 24/11, y la ficha gritaba "AHORA".
   // `last_managed_at` y no `status_changed_at`: si el vendedor completó una
   // tarea y agendó la siguiente, el lead está gestionado aunque no haya
   // cambiado de estado. Antes la ficha seguía gritando "volvé a contactarlo".
   const lastTouch = lead.last_contacted_at ?? lead.last_managed_at;
   const daysQuiet = daysSince(lastTouch, now);
-  if (daysQuiet >= FOLLOW_UP_DAYS) {
+  if (!hasFuture && daysQuiet >= FOLLOW_UP_DAYS) {
     const hot = lead.temperature === "hot";
     return {
       kind: "follow_up",
@@ -351,11 +366,6 @@ export function nextBestAction(
   }
 
   // --- 9. Sin próximo paso agendado --------------------------------------
-  const hasFuture =
-    tasks.some(
-      (t) =>
-        !t.completed_at && t.due_date && new Date(t.due_date).getTime() >= now,
-    ) || upcoming.length > 0;
   if (!hasFuture) {
     return {
       kind: "task",

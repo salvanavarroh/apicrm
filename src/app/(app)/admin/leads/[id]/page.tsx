@@ -213,6 +213,7 @@ export default async function AdminLeadDetailPage({
         temperature={lead.temperature}
         createdAt={lead.created_at}
         lastManagedAt={lead.last_managed_at}
+        unmanagedSince={lead.unmanaged_since}
         lastContactedAt={lead.last_contacted_at}
         phone={lead.phone}
         email={lead.email}

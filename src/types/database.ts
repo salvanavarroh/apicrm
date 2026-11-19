@@ -1005,6 +1005,10 @@ export type Database = {
           cuit: string | null
           group_id: string | null
           id: string
+          implementation_fee: number | null
+          implementation_marked_by: string | null
+          implementation_notes: string | null
+          implementation_paid_at: string | null
           inbox_hours_days: number[] | null
           inbox_hours_enabled: boolean
           inbox_hours_end: string | null
@@ -1034,6 +1038,10 @@ export type Database = {
           cuit?: string | null
           group_id?: string | null
           id?: string
+          implementation_fee?: number | null
+          implementation_marked_by?: string | null
+          implementation_notes?: string | null
+          implementation_paid_at?: string | null
           inbox_hours_days?: number[] | null
           inbox_hours_enabled?: boolean
           inbox_hours_end?: string | null
@@ -1063,6 +1071,10 @@ export type Database = {
           cuit?: string | null
           group_id?: string | null
           id?: string
+          implementation_fee?: number | null
+          implementation_marked_by?: string | null
+          implementation_notes?: string | null
+          implementation_paid_at?: string | null
           inbox_hours_days?: number[] | null
           inbox_hours_enabled?: boolean
           inbox_hours_end?: string | null
@@ -1091,6 +1103,13 @@ export type Database = {
             columns: ["group_id"]
             isOneToOne: false
             referencedRelation: "groups"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "companies_implementation_marked_by_fkey"
+            columns: ["implementation_marked_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]
@@ -2216,6 +2235,7 @@ export type Database = {
           status_changed_at: string
           temperature: Database["public"]["Enums"]["lead_temperature"] | null
           temperature_set_at: string | null
+          unmanaged_since: string
           updated_at: string
           used_car_description: string | null
           utm_campaign: string | null
@@ -2270,6 +2290,7 @@ export type Database = {
           status_changed_at?: string
           temperature?: Database["public"]["Enums"]["lead_temperature"] | null
           temperature_set_at?: string | null
+          unmanaged_since?: string
           updated_at?: string
           used_car_description?: string | null
           utm_campaign?: string | null
@@ -2324,6 +2345,7 @@ export type Database = {
           status_changed_at?: string
           temperature?: Database["public"]["Enums"]["lead_temperature"] | null
           temperature_set_at?: string | null
+          unmanaged_since?: string
           updated_at?: string
           used_car_description?: string | null
           utm_campaign?: string | null
@@ -3521,6 +3543,7 @@ export type Database = {
           amount: number
           company_id: string
           created_at: string
+          currency: string
           due_date: string
           id: string
           marked_paid_by: string | null
@@ -3534,6 +3557,7 @@ export type Database = {
           amount: number
           company_id: string
           created_at?: string
+          currency?: string
           due_date: string
           id?: string
           marked_paid_by?: string | null
@@ -3547,6 +3571,7 @@ export type Database = {
           amount?: number
           company_id?: string
           created_at?: string
+          currency?: string
           due_date?: string
           id?: string
           marked_paid_by?: string | null
@@ -4229,6 +4254,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      lead_scheduled_horizon: { Args: { p_lead_id: string }; Returns: string }
       lead_status_counts: {
         Args: never
         Returns: {
@@ -4344,7 +4370,15 @@ export type Database = {
         | "demo_done"
         | "won"
         | "lost"
-      company_plan: "inicial" | "estandar" | "personalizado"
+      company_plan:
+        | "inicial"
+        | "estandar"
+        | "personalizado"
+        | "free"
+        | "starter"
+        | "professional"
+        | "enterprise"
+        | "corporate"
       company_status: "pending" | "active" | "suspended"
       conversation_status: "open" | "snoozed" | "closed"
       interest_kind:
@@ -4579,7 +4613,16 @@ export const Constants = {
         "won",
         "lost",
       ],
-      company_plan: ["inicial", "estandar", "personalizado"],
+      company_plan: [
+        "inicial",
+        "estandar",
+        "personalizado",
+        "free",
+        "starter",
+        "professional",
+        "enterprise",
+        "corporate",
+      ],
       company_status: ["pending", "active", "suspended"],
       conversation_status: ["open", "snoozed", "closed"],
       interest_kind: [

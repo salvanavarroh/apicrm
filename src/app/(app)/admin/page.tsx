@@ -55,7 +55,7 @@ export default async function AdminHomePage() {
     companyId: profile.company_id,
   });
 
-  // Semáforo de leads activos por antigüedad de GESTIÓN (`last_managed_at`):
+  // Semáforo de leads activos por antigüedad de GESTIÓN (`unmanaged_since`: la última gestión o el próximo paso agendado, lo más tardío):
   // nota, tarea, visita, mensaje o cambio de estado. Con `status_changed_at` un
   // lead trabajado todas las semanas figuraba abandonado por no cambiar de etapa.
   const now = new Date();
@@ -125,16 +125,16 @@ export default async function AdminHomePage() {
       .eq("company_id", cid)
       .gte("created_at", monthStart.toISOString()),
     leadCount((q) =>
-      q.in("status", ACTIVE_LEAD_STATUSES).gte("last_managed_at", cut3),
+      q.in("status", ACTIVE_LEAD_STATUSES).gte("unmanaged_since", cut3),
     ),
     leadCount((q) =>
       q
         .in("status", ACTIVE_LEAD_STATUSES)
-        .lt("last_managed_at", cut3)
-        .gte("last_managed_at", cut7),
+        .lt("unmanaged_since", cut3)
+        .gte("unmanaged_since", cut7),
     ),
     leadCount((q) =>
-      q.in("status", ACTIVE_LEAD_STATUSES).lt("last_managed_at", cut7),
+      q.in("status", ACTIVE_LEAD_STATUSES).lt("unmanaged_since", cut7),
     ),
   ]);
 

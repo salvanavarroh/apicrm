@@ -29,7 +29,12 @@ import {
   scopeOf,
   whereFor,
 } from "@/lib/permissions";
-import { COMPANY_PLANS } from "@/lib/plans";
+import {
+  COMPANY_PLANS,
+  implementationLabel,
+  planPriceLabel,
+  planUsersLabel,
+} from "@/lib/plans";
 import { REPORTS } from "@/lib/reports/registry";
 import {
   NOTE_ACTIVITY_LABEL,
@@ -431,21 +436,26 @@ function variablesArticle(): GeneratedArticle {
 
 function plansArticle(): GeneratedArticle {
   const body = [
-    "Planes de suscripción de la plataforma. El **precio de lista** vive en",
-    "`src/lib/plans.ts`; lo que se le factura a cada concesionaria es",
-    "`companies.monthly_price`, que puede diferir (descuentos, cuentas legacy,",
-    "acuerdos particulares).",
+    "Planes de suscripción de la plataforma (propuesta comercial nov-2026). Todo",
+    "en USD. El **precio de lista** vive en `src/lib/plans.ts`; lo que se le",
+    "factura a cada concesionaria es `companies.monthly_price` (también USD), que",
+    "puede diferir por descuentos o acuerdos particulares.",
     "",
-    "| Plan | Precio de lista | Qué incluye | Se ofrece en altas nuevas |",
-    "|---|---|---|---|",
+    "| Plan | Precio de lista | Usuarios | Implementación | Qué incluye | Se ofrece en altas nuevas |",
+    "|---|---|---|---|---|---|",
     ...COMPANY_PLANS.map(
       (p) =>
-        `| ${p.label} | ${p.priceUsd === null ? "A definir" : `USD ${p.priceUsd}/mes`} | ${p.description} | ${p.available ? "Sí" : "No"} |`,
+        `| ${p.label} | ${planPriceLabel(p.key)} | ${planUsersLabel(p.key)} | ${p.available ? implementationLabel(p.implementationUsd) : "—"} | ${p.description} | ${p.available ? "Sí" : "No"} |`,
     ),
     "",
-    "El precio de lista está en dólares y `monthly_price` se carga en pesos: son",
-    "dos números distintos a propósito, y por eso el selector de plan no completa",
-    "el importe a facturar.",
+    "Al elegir un plan en el alta de una concesionaria se completan solos el",
+    "importe mensual y el costo de implementación con los valores de lista; los",
+    "dos se pueden editar. La implementación se controla en *Facturación →",
+    "Implementaciones*: ahí se ve cuáles están cobradas, pendientes o",
+    "bonificadas, y se marcan como cobradas.",
+    "",
+    "Los pagos registrados antes de nov-2026 son en pesos y se conservan como",
+    "históricos: se ven en la tabla pero no se suman en los totales en USD.",
   ].join("\n");
 
   return {
