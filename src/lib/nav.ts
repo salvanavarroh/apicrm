@@ -87,6 +87,12 @@ export const ADMIN_NAV: NavSection[] = [
     ],
   },
   {
+    title: "Finanzas",
+    items: [
+      { href: "/admin/finanzas", label: "Finanzas", icon: "Wallet", hint: "Stock invertido, margen por operación, gastos, proveedores y cashflow" },
+    ],
+  },
+  {
     title: "Marketing",
     items: [
       { href: "/admin/campaigns", label: "Campañas", icon: "Megaphone", hint: "Orígenes de leads" },
@@ -126,6 +132,12 @@ export const MANAGER_NAV: NavSection[] = [
       { href: "/manager/leads", label: "Leads", icon: "Inbox", hint: "Los leads de sus gerencias" },
       { href: "/manager/tasks-visits", label: "Tareas y Visitas", icon: "CalendarCheck" },
       { href: "/manager/sales", label: "Ventas", icon: "ShoppingBag", hint: "Ventas de su equipo, para aprobar o rechazar" },
+    ],
+  },
+  {
+    title: "Finanzas",
+    items: [
+      { href: "/admin/finanzas", label: "Finanzas", icon: "Wallet", hint: "Stock invertido de sus sucursales, margen por operación, gastos, proveedores y cashflow" },
     ],
   },
   {

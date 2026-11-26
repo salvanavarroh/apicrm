@@ -62,6 +62,7 @@ export type Capability =
   // Análisis
   | "reports:view"
   | "ads:view"
+  | "finance:manage"
   // Plataforma
   | "platform:companies"
   | "platform:billing"
@@ -451,6 +452,17 @@ export const CAPABILITIES: Record<Capability, CapabilityRule> = {
     },
     where: { admin: "/admin/ads", manager: "/admin/ads" },
     askInstead: "el admin de la concesionaria",
+  },
+  "finance:manage": {
+    label: "Ver y cargar Finanzas (stock, márgenes, gastos, proveedores y cashflow)",
+    roles: ["admin", "manager"],
+    scope: {
+      admin: "toda la concesionaria, incluidos los gastos generales sin sucursal",
+      manager: "las sucursales de su perfil y de sus gerencias",
+    },
+    where: { admin: "/admin/finanzas", manager: "/admin/finanzas" },
+    askInstead: "el admin de la concesionaria",
+    tables: ["stock_units", "fin_expenses", "fin_suppliers"],
   },
 
   // ----------------------------------------------------------- Plataforma --

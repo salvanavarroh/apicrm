@@ -35,6 +35,7 @@ import {
   UserPlus,
   Users,
   UsersRound,
+  Wallet,
   type LucideIcon,
 } from "lucide-react";
 
@@ -84,6 +85,7 @@ const ICONS: Record<string, LucideIcon> = {
   UserPlus,
   Users,
   UsersRound,
+  Wallet,
 };
 
 // Todos los hrefs (aplanados) para calcular el ítem activo.

@@ -21,6 +21,7 @@
     "test:valuation": "tsx scripts/test-valuation.ts",
     "test:assistant": "tsx scripts/test-assistant.ts",
     "test:permissions": "tsx scripts/test-permissions.ts",
+    "test:finance": "tsx scripts/test-finance.ts",
     "kb:build": "tsx scripts/kb-build.ts",
     "kb:sync": "tsx scripts/kb-sync.ts",
     "kb:calibrate": "tsx scripts/kb-calibrate.ts",

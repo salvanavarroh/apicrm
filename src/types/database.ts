@@ -1231,6 +1231,152 @@ export type Database = {
           },
         ]
       }
+      fin_expenses: {
+        Row: {
+          amount: number
+          branch_id: string | null
+          category: string
+          charged_to_owner: boolean
+          company_id: string
+          created_at: string
+          created_by: string | null
+          currency: string
+          description: string | null
+          due_date: string | null
+          expense_date: string
+          id: string
+          kind: string
+          paid_at: string | null
+          supplier_id: string | null
+          unit_id: string | null
+          updated_at: string
+          usd_rate: number | null
+        }
+        Insert: {
+          amount: number
+          branch_id?: string | null
+          category: string
+          charged_to_owner?: boolean
+          company_id: string
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          description?: string | null
+          due_date?: string | null
+          expense_date?: string
+          id?: string
+          kind: string
+          paid_at?: string | null
+          supplier_id?: string | null
+          unit_id?: string | null
+          updated_at?: string
+          usd_rate?: number | null
+        }
+        Update: {
+          amount?: number
+          branch_id?: string | null
+          category?: string
+          charged_to_owner?: boolean
+          company_id?: string
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          description?: string | null
+          due_date?: string | null
+          expense_date?: string
+          id?: string
+          kind?: string
+          paid_at?: string | null
+          supplier_id?: string | null
+          unit_id?: string | null
+          updated_at?: string
+          usd_rate?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fin_expenses_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fin_expenses_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fin_expenses_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fin_expenses_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "fin_suppliers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fin_expenses_unit_id_fkey"
+            columns: ["unit_id"]
+            isOneToOne: false
+            referencedRelation: "stock_units"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      fin_suppliers: {
+        Row: {
+          active: boolean
+          category: string
+          company_id: string
+          created_at: string
+          id: string
+          name: string
+          notes: string | null
+          phone: string | null
+          tax_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          category?: string
+          company_id: string
+          created_at?: string
+          id?: string
+          name: string
+          notes?: string | null
+          phone?: string | null
+          tax_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          category?: string
+          company_id?: string
+          created_at?: string
+          id?: string
+          name?: string
+          notes?: string | null
+          phone?: string | null
+          tax_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fin_suppliers_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       group_admin_state: {
         Row: {
           active_company_id: string | null
@@ -3538,6 +3684,157 @@ export type Database = {
           },
         ]
       }
+      stock_units: {
+        Row: {
+          branch_id: string
+          brand: string
+          color: string | null
+          commission_type: string | null
+          commission_value: number | null
+          company_id: string
+          condition: string
+          consignor_name: string | null
+          consignor_phone: string | null
+          consignor_price: number | null
+          created_at: string
+          created_by: string | null
+          currency: string
+          entry_date: string
+          id: string
+          km: number | null
+          lead_id: string | null
+          list_price: number | null
+          model: string
+          notes: string | null
+          origin: string
+          paperwork_currency: string
+          paperwork_income: number | null
+          plate: string | null
+          purchase_price: number | null
+          sale_id: string | null
+          sale_price: number | null
+          sold_at: string | null
+          status: string
+          updated_at: string
+          used_valuation_id: string | null
+          version: string | null
+          year: number | null
+        }
+        Insert: {
+          branch_id: string
+          brand: string
+          color?: string | null
+          commission_type?: string | null
+          commission_value?: number | null
+          company_id: string
+          condition?: string
+          consignor_name?: string | null
+          consignor_phone?: string | null
+          consignor_price?: number | null
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          entry_date?: string
+          id?: string
+          km?: number | null
+          lead_id?: string | null
+          list_price?: number | null
+          model: string
+          notes?: string | null
+          origin?: string
+          paperwork_currency?: string
+          paperwork_income?: number | null
+          plate?: string | null
+          purchase_price?: number | null
+          sale_id?: string | null
+          sale_price?: number | null
+          sold_at?: string | null
+          status?: string
+          updated_at?: string
+          used_valuation_id?: string | null
+          version?: string | null
+          year?: number | null
+        }
+        Update: {
+          branch_id?: string
+          brand?: string
+          color?: string | null
+          commission_type?: string | null
+          commission_value?: number | null
+          company_id?: string
+          condition?: string
+          consignor_name?: string | null
+          consignor_phone?: string | null
+          consignor_price?: number | null
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          entry_date?: string
+          id?: string
+          km?: number | null
+          lead_id?: string | null
+          list_price?: number | null
+          model?: string
+          notes?: string | null
+          origin?: string
+          paperwork_currency?: string
+          paperwork_income?: number | null
+          plate?: string | null
+          purchase_price?: number | null
+          sale_id?: string | null
+          sale_price?: number | null
+          sold_at?: string | null
+          status?: string
+          updated_at?: string
+          used_valuation_id?: string | null
+          version?: string | null
+          year?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stock_units_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_units_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_units_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_units_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_units_sale_id_fkey"
+            columns: ["sale_id"]
+            isOneToOne: false
+            referencedRelation: "sales"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_units_used_valuation_id_fkey"
+            columns: ["used_valuation_id"]
+            isOneToOne: false
+            referencedRelation: "used_valuations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       subscription_payments: {
         Row: {
           amount: number
@@ -4227,6 +4524,7 @@ export type Database = {
         Args: { p_company_id: string; p_rule_id: string }
         Returns: string
       }
+      fin_branch_ids: { Args: never; Returns: string[] }
       guide_brands: { Args: never; Returns: string[] }
       guide_latest_as_of: { Args: never; Returns: string }
       guide_models: { Args: { p_brand: string }; Returns: string[] }

@@ -588,3 +588,70 @@ registra la venta y queda pendiente de aprobación del gerente.
 Código: `src/app/(app)/sales/leads/[id]/quote/new/quote-builder.tsx`,
 `src/app/(app)/sales/leads/[id]/quote/actions.ts` (`createQuote`,
 `markQuoteSent`), link público en `src/app/q/[token]/route.ts`.
+
+---
+
+## 21. Finanzas: stock, márgenes, gastos, proveedores y cashflow
+
+**Quién lo ve:** Admin (toda la concesionaria) y Gerente (sólo las sucursales de
+su perfil y de sus gerencias). Supervisores, vendedores y proveedores de datos
+no lo ven. Menú **Finanzas** (`/admin/finanzas`). Es información de **gestión,
+no contabilidad**: no calcula IVA ni hace asientos ni factura.
+
+**Pestañas:**
+
+- **Panel**: total invertido en stock, consignaciones, margen promedio y la
+  lista de operaciones vendidas con el margen de cada una (click → ficha).
+  Filtros: sucursal, período y 0km/usados.
+- **Stock**: las unidades (0km y usados). Botón **Nueva unidad** o **Importar
+  Excel**. Cada unidad tiene ficha con sus gastos, **Registrar venta**, editar y
+  eliminar.
+- **Gastos**: gastos fijos y variables (alquiler, sueldos, publicidad…) y el
+  resumen de todos los gastos por proveedor y por categoría, con lo **pagado** y
+  lo **adeudado**. Botón **Copiar fijos del mes anterior** (sólo Admin): copia
+  los fijos como adeudados para revisarlos y marcarlos pagados.
+- **Proveedores**: talleres, chapistas, detail, gomerías, gestores. Cuánto se le
+  gastó a cada uno y cuánto se le debe. No confundir con el rol "Proveedor"
+  (el que carga leads).
+- **Cashflow**: entradas y salidas de plata mes a mes, por moneda, con neto,
+  acumulado y lo que queda a pagar.
+
+**Cómo se calcula:**
+
+- **Total invertido** = valor de compra de las unidades propias que siguen en
+  stock (en preparación, disponibles o reservadas). Se muestra también "con
+  reparaciones". Las **consignaciones no son stock invertido**: se cuentan aparte.
+- **Margen stock propio** = precio de venta − (valor de compra + reparaciones).
+  El % es **sobre lo que costó** (compra + reparaciones). El promedio está
+  ponderado por plata.
+- **Margen consignación** = comisión − gastos que pagó la agencia. La comisión
+  puede ser **%** sobre el precio de venta o **monto fijo**. Un gasto marcado
+  **"se le descuenta al dueño"** no afecta el margen.
+- **Margen gestoría** = lo cobrado al cliente por la gestoría (se carga al
+  registrar la venta) − los gastos de categoría *Gestoría* de esa unidad.
+- En una unidad en stock se ve el **margen esperado** si se vende al precio de
+  lista.
+
+**Monedas:** cada importe tiene su moneda (pesos o dólares). No se suman monedas
+distintas: el panel, los gastos y el cashflow se muestran separados por moneda.
+Si un auto está en dólares y un gasto en pesos, al cargar el gasto se pide la
+**cotización** para sumarlo al margen; sin cotización queda afuera y se avisa.
+
+**Cashflow:** entradas = venta de stock propio, comisión de consignaciones,
+gestoría cobrada y recupero de gastos a cargo del dueño (a la fecha de venta).
+Salidas = compra de unidades a su fecha de ingreso (una toma en parte de pago
+cuenta como salida) y gastos **pagados** a su fecha de pago. Lo adeudado se
+muestra aparte, en el mes en que vence.
+
+**Importar stock desde Excel:** *Finanzas → Stock → Importar Excel*. Las
+columnas se reconocen por nombre (marca, modelo, patente/dominio, valor de
+compra, precio de lista, origen, comisión, fecha y precio de venta,
+reparaciones…) y se pueden corregir. Sólo marca y modelo son obligatorios. Hay
+una planilla de ejemplo para descargar. Una columna de reparaciones entra como
+un gasto pagado de la unidad.
+
+Código: `src/lib/finance/` (cálculos en `calc.ts`, importación en
+`import.ts`), pantallas en `src/app/(app)/admin/finanzas/`, tablas
+`stock_units`, `fin_expenses`, `fin_suppliers`
+(`supabase/migrations/20261126120000_finanzas_stock_gastos.sql`).
+Test: `pnpm test:finance`.
