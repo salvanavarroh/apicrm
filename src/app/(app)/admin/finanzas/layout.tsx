@@ -10,7 +10,7 @@ export default async function FinanzasLayout({ children }: { children: ReactNode
       <header>
         <h1 className="text-2xl font-semibold tracking-tight">Finanzas</h1>
         <p className="text-sm text-muted-foreground">
-          Stock, márgenes, gastos y el flujo de la plata.{" "}
+          Stock de usados y 0km, cajas, cobros y pagos, gastos, créditos y el flujo de la plata.{" "}
           {ctx.isAdmin
             ? "Ves toda la concesionaria."
             : "Ves las sucursales de tus gerencias."}{" "}

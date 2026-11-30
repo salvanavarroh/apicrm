@@ -15,9 +15,13 @@ import { cn } from "@/lib/utils";
 const TABS = [
   { href: "/admin/finanzas", label: "Panel", exact: true },
   { href: "/admin/finanzas/stock", label: "Stock" },
+  { href: "/admin/finanzas/cajas", label: "Cajas" },
+  { href: "/admin/finanzas/cobranzas", label: "Cobros y pagos" },
   { href: "/admin/finanzas/gastos", label: "Gastos" },
   { href: "/admin/finanzas/proveedores", label: "Proveedores" },
+  { href: "/admin/finanzas/creditos", label: "Créditos" },
   { href: "/admin/finanzas/cashflow", label: "Cashflow" },
+  { href: "/admin/finanzas/configuracion", label: "Configuración" },
 ];
 
 export function FinanceTabs() {

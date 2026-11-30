@@ -147,13 +147,25 @@ export const ROUTER_RULES: Rule[] = [
     test: /\b(mi equipo|mis vendedores|el equipo|quien tiene mas|quien esta mas cargado|carga del equipo|como viene el equipo|reparto de leads)\b/,
   },
   {
+    // "¿qué presupuestos debo enviar?": son las tareas "Enviar presupuesto" y
+    // los presupuestos armados que nunca se marcaron como enviados. Caía en
+    // producto y contestaba "no lo encontré" (reporte de cliente, nov-2026).
+    // No agarra "¿cómo envío un presupuesto?", que es una duda de producto.
+    name: "datos-presupuestos",
+    route: "datos",
+    tool: "misTareas",
+    test: /\b(presupuestos? (que )?(debo|tengo que|hay que|tendria que|me falta|me faltan|faltan|falta) (enviar|mandar)|presupuestos? (pendientes?|sin enviar|por enviar|a enviar|sin mandar)|que presupuestos (debo|tengo|me faltan|me falta|hay que|faltan|falta))\b/,
+  },
+  {
     name: "datos-tareas",
     route: "datos",
     tool: "misTareas",
     // "qué tengo pendiente (de hacer)", "qué tengo para hacer hoy", "qué debo
     // hacer", "qué tengo retrasado": todas se contestaban desde la base de
     // conocimiento y terminaban en "no lo encontré" (gaps de sep y nov-2026).
-    test: /\b((mis|que) (tareas|visitas)|tengo (tareas|visitas|algo) (hoy|manana|pendiente)|agenda de hoy|que tengo (hoy|manana|pendientes?|atrasad[oa]s?|retrasad[oa]s?|vencid[oa]s?)|(que|algo) (tengo|me queda|debo|tendria) (que |para )?hacer|pendientes de hoy|tengo pendientes?|mis pendientes|vencidas)\b/,
+    // "tareas para hoy?" / "visitas de mañana" sin "mis" ni "qué" tampoco
+    // entraba (mismo reporte).
+    test: /\b((mis|que) (tareas|visitas)|(tareas|visitas) (para|de) (hoy|manana|la semana|esta semana)|(tareas|visitas) (pendientes|vencidas|atrasadas)|tengo (tareas|visitas|algo) (hoy|manana|pendiente)|agenda de hoy|que tengo (hoy|manana|pendientes?|atrasad[oa]s?|retrasad[oa]s?|vencid[oa]s?)|(que|algo) (tengo|me queda|debo|tendria) (que |para )?hacer|pendientes de hoy|tengo pendientes?|mis pendientes|vencidas)\b/,
   },
   {
     name: "datos-venta",

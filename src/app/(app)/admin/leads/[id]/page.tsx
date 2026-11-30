@@ -15,10 +15,8 @@ import { UsedCarSection } from "@/components/used-prices/used-car-section";
 import { listLeadValuations } from "@/app/(app)/admin/valuations/actions";
 import { LeadConversationCard } from "@/components/leads/lead-conversation-card";
 import type { LeadNote } from "@/components/leads/notes-section";
-import {
-  LeadVehiclesSection,
-  type LeadVehicleItem,
-} from "@/components/leads/lead-vehicles-section";
+import { LeadVehiclesSection } from "@/components/leads/lead-vehicles-section";
+import { loadLeadVehicles } from "@/lib/lead-vehicles";
 import { ArchiveLeadButton } from "@/components/leads/archive-lead-button";
 import { NextBestActionCard } from "@/components/leads/next-best-action-card";
 import { ReassignDialog } from "@/components/leads/reassign-dialog";
@@ -53,7 +51,7 @@ export default async function AdminLeadDetailPage({
     { data: notes },
     { data: tasks },
     { data: visits },
-    { data: leadVehicles },
+    leadVehicles,
     team,
     { data: quotes },
     { data: leadSales },
@@ -104,13 +102,8 @@ export default async function AdminLeadDetailPage({
         )
         .eq("lead_id", id)
         .order("scheduled_at", { ascending: true }),
-      supabase
-        .from("lead_vehicles")
-        .select(
-          "id, vehicle_brand, vehicle_model, vehicle_version, preferred_color, notes, created_at",
-        )
-        .eq("lead_id", id)
-        .order("created_at", { ascending: true }),
+      // Consultas + datos de las unidades de stock vinculadas.
+      loadLeadVehicles(supabase, id),
       getAssignableSalesUsers({ companyId: profile.company_id! }),
       // Presupuestos y venta abierta: sólo para calcular la próxima acción.
       supabase.from("quotes").select("created_at, sent_at").eq("lead_id", id),
@@ -180,15 +173,6 @@ export default async function AdminLeadDetailPage({
     activeSaleStatus:
       (leadSales ?? []).find((s) => s.status === "evaluating")?.status ?? null,
   });
-  const vehicleRows: LeadVehicleItem[] = (leadVehicles ?? []).map((v) => ({
-    id: v.id,
-    vehicle_brand: v.vehicle_brand,
-    vehicle_model: v.vehicle_model,
-    vehicle_version: v.vehicle_version,
-    preferred_color: v.preferred_color,
-    notes: v.notes,
-    created_at: v.created_at,
-  }));
 
   // Tasaciones del usado. Va aparte del Promise.all de arriba porque pasa por
 
@@ -309,7 +293,12 @@ export default async function AdminLeadDetailPage({
               product_type_name: lead.product_types?.name ?? null,
             }}
           />
-          <LeadVehiclesSection leadId={lead.id} vehicles={vehicleRows} />
+          <LeadVehiclesSection
+            leadId={lead.id}
+            vehicles={leadVehicles.vehicles}
+            units={leadVehicles.units}
+            financeBase="/admin/finanzas/stock"
+          />
         </div>
       </FichaSection>
 

@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { CURRENCIES } from "@/lib/finance/calc";
 import { loadExpenses, loadSuppliers, requireFinance } from "@/lib/finance/data";
 import { money } from "@/lib/finance/format";
-import { CATEGORY_LABEL, UNIT_EXPENSE_CATEGORIES } from "@/lib/finance/labels";
+import { CATEGORY_LABEL, SUPPLIER_CATEGORIES } from "@/lib/finance/labels";
 import { cn } from "@/lib/utils";
 
 export default async function ProveedoresPage() {
@@ -18,18 +18,19 @@ export default async function ProveedoresPage() {
     loadExpenses(ctx.companyId),
   ]);
 
-  // Totales históricos por proveedor y moneda.
-  const totals = new Map<string, Record<string, { total: number; owed: number }>>();
+  // Totales históricos por proveedor y moneda: registrado, pagado y saldo.
+  const totals = new Map<string, Record<string, { total: number; paid: number; owed: number }>>();
   for (const e of expenses) {
     if (!e.supplier_id) continue;
     const t = totals.get(e.supplier_id) ?? {};
-    const c = (t[e.currency] ??= { total: 0, owed: 0 });
+    const c = (t[e.currency] ??= { total: 0, paid: 0, owed: 0 });
     c.total += e.amount;
-    if (!e.paid_at) c.owed += e.amount;
+    c.paid += Math.min(e.paid_amount, e.amount);
+    c.owed += Math.max(0, e.amount - e.paid_amount);
     totals.set(e.supplier_id, t);
   }
 
-  const groups = UNIT_EXPENSE_CATEGORIES.map((cat) => ({
+  const groups = SUPPLIER_CATEGORIES.map((cat) => ({
     cat,
     items: suppliers.filter((s) => s.category === cat),
   })).filter((g) => g.items.length);
@@ -61,8 +62,9 @@ export default async function ProveedoresPage() {
                     <tr>
                       <th className="px-3 py-2 text-left">Nombre</th>
                       <th className="px-3 py-2 text-left">Contacto</th>
-                      <th className="px-3 py-2 text-right">Total gastado</th>
-                      <th className="px-3 py-2 text-right">Adeudado</th>
+                      <th className="px-3 py-2 text-right">Registrado</th>
+                      <th className="px-3 py-2 text-right">Pagado</th>
+                      <th className="px-3 py-2 text-right">Saldo</th>
                       <th className="px-3 py-2" />
                     </tr>
                   </thead>
@@ -73,16 +75,19 @@ export default async function ProveedoresPage() {
                       return (
                         <tr key={s.id} className={cn("border-b bg-card last:border-0", !s.active && "opacity-60")}>
                           <td className="px-3 py-2 font-medium">
-                            <Link href={`/admin/finanzas/gastos?periodo=todo&proveedor=${s.id}`} className="hover:underline">
+                            <Link href={`/admin/finanzas/proveedores/${s.id}`} className="hover:underline">
                               {s.name}
                             </Link>
                             {!s.active && <Badge variant="secondary" className="ml-2">Archivado</Badge>}
                           </td>
                           <td className="px-3 py-2 text-xs text-muted-foreground">
-                            {[s.phone, s.tax_id && `CUIT ${s.tax_id}`].filter(Boolean).join(" · ") || "—"}
+                            {[s.contact_name, s.phone, s.email, s.tax_id && `CUIT ${s.tax_id}`].filter(Boolean).join(" · ") || "—"}
                           </td>
                           <td className="px-3 py-2 text-right font-mono whitespace-nowrap">
                             {cs.length ? cs.map((c) => <div key={c}>{money(t[c].total, c)}</div>) : "—"}
+                          </td>
+                          <td className="px-3 py-2 text-right font-mono whitespace-nowrap text-muted-foreground">
+                            {cs.length ? cs.map((c) => <div key={c}>{money(t[c].paid, c)}</div>) : "—"}
                           </td>
                           <td className="px-3 py-2 text-right font-mono whitespace-nowrap">
                             {cs.length
@@ -99,8 +104,12 @@ export default async function ProveedoresPage() {
                                 id={s.id}
                                 initial={{
                                   name: s.name,
-                                  category: s.category as (typeof UNIT_EXPENSE_CATEGORIES)[number],
+                                  category: s.category as (typeof SUPPLIER_CATEGORIES)[number],
+                                  contact_name: s.contact_name ?? "",
                                   phone: s.phone ?? "",
+                                  email: s.email ?? "",
+                                  address: s.address ?? "",
+                                  bank_info: s.bank_info ?? "",
                                   tax_id: s.tax_id ?? "",
                                   notes: s.notes ?? "",
                                   active: s.active,

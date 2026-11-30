@@ -3,11 +3,23 @@ import Link from "next/link";
 
 import { ExpenseDialog } from "@/components/finance/expense-dialog";
 import { ParamSelect } from "@/components/finance/finance-nav";
+import { AttachmentsButton } from "@/components/finance/attachments-button";
+import { PayState } from "@/components/finance/pay-state";
 import { CopyFixedButton, ExpenseRowActions } from "@/components/finance/row-actions";
 import { KpiCard } from "@/components/kpi-card";
 import { Button } from "@/components/ui/button";
-import { expenseBreakdown } from "@/lib/finance/calc";
-import { loadExpenses, loadSuppliers, loadUnits, requireFinance, todayAR } from "@/lib/finance/data";
+import { expenseBalance, expenseBreakdown } from "@/lib/finance/calc";
+import {
+  loadAccounts,
+  loadExpenses,
+  loadFiles,
+  loadMovements,
+  loadPeople,
+  loadSuppliers,
+  loadUnits,
+  requireFinance,
+  todayAR,
+} from "@/lib/finance/data";
 import { fmtDate, money, sp, unitTitle } from "@/lib/finance/format";
 import { categoryLabel, KIND_LABEL } from "@/lib/finance/labels";
 import { cn } from "@/lib/utils";
@@ -48,25 +60,44 @@ export default async function GastosPage({ searchParams }: { searchParams: SP })
   const kind = sp(params.tipo);
   const pago = sp(params.pago);
   const supplierFilter = sp(params.proveedor);
+  const cajaFilter = sp(params.caja);
   const today = todayAR();
   const { from, to } = range(period, today);
 
-  const [all, suppliers, units] = await Promise.all([
+  const [all, suppliers, units, accounts, people] = await Promise.all([
     loadExpenses(ctx.companyId, { branchId }),
     loadSuppliers(ctx.companyId),
     loadUnits(ctx.companyId, { branchId }),
+    loadAccounts(ctx.companyId),
+    loadPeople(ctx.companyId),
   ]);
+  // Qué caja pagó cada gasto (puede ser más de una si hubo pagos parciales).
+  const payMovs = await loadMovements(ctx.companyId, { expenseIds: all.map((e) => e.id) });
+  const paidFrom = new Map<string, Set<string>>();
+  for (const m of payMovs) {
+    if (!m.expense_id || !m.account_id || m.reverses_id) continue;
+    if (!paidFrom.has(m.expense_id)) paidFrom.set(m.expense_id, new Set());
+    paidFrom.get(m.expense_id)!.add(m.account_id);
+  }
+  const hasMov = new Set(payMovs.map((m) => m.expense_id));
 
   const inPeriod = all.filter(
     (e) => (!from || e.expense_date >= from) && (!to || e.expense_date <= to),
   );
   const list = inPeriod
     .filter((e) => !kind || e.kind === kind)
-    .filter((e) => (pago === "pagado" ? !!e.paid_at : pago === "adeudado" ? !e.paid_at : true))
-    .filter((e) => !supplierFilter || e.supplier_id === supplierFilter);
+    .filter((e) => (pago === "pagado" ? !!e.paid_at : pago === "adeudado" ? !e.paid_at : pago === "parcial" ? !e.paid_at && e.paid_amount > 0 : true))
+    .filter((e) => !supplierFilter || e.supplier_id === supplierFilter)
+    .filter((e) => !cajaFilter || paidFrom.get(e.id)?.has(cajaFilter));
+  const files = await loadFiles({ entityType: "expense", entityIds: list.map((e) => e.id).slice(0, 500) });
+  const filesBy = new Map<string, typeof files>();
+  for (const f of files) filesBy.set(f.entity_id, [...(filesBy.get(f.entity_id) ?? []), f]);
+  const accountOpts = accounts.map((a) => ({ id: a.id, name: a.name, active: a.active }));
+  const accName = new Map(accounts.map((a) => [a.id, a.name]));
+  const personName = new Map(people.map((p) => [p.id, p.name]));
 
   const breakdown = expenseBreakdown(inPeriod);
-  const owedAll = expenseBreakdown(all.filter((e) => !e.paid_at));
+  const owedAll = expenseBreakdown(all.filter((e) => expenseBalance(e) > 0).map((e) => ({ ...e, amount: expenseBalance(e), paid_amount: 0 })));
   const supplierName = new Map(suppliers.map((s) => [s.id, s.name]));
   const supplierCat = new Map(suppliers.map((s) => [s.id, s.category]));
   const unitById = new Map(units.map((u) => [u.id, u]));
@@ -91,6 +122,7 @@ export default async function GastosPage({ searchParams }: { searchParams: SP })
           {ctx.isAdmin && <CopyFixedButton month={currentMonth} />}
           <ExpenseDialog
             kind="fixed"
+            accounts={accountOpts}
             suppliers={suppliers}
             branches={ctx.branches}
             requireBranch={!ctx.isAdmin}
@@ -169,7 +201,9 @@ export default async function GastosPage({ searchParams }: { searchParams: SP })
             <ParamSelect param="tipo" value={kind} allLabel="Todos los tipos"
               options={Object.entries(KIND_LABEL).map(([value, label]) => ({ value, label }))} />
             <ParamSelect param="pago" value={pago} allLabel="Pagados y adeudados"
-              options={[{ value: "pagado", label: "Pagados" }, { value: "adeudado", label: "Adeudados" }]} />
+              options={[{ value: "pagado", label: "Pagados" }, { value: "adeudado", label: "Con saldo" }, { value: "parcial", label: "Pago parcial" }]} />
+            <ParamSelect param="caja" value={cajaFilter} allLabel="Cualquier caja"
+              options={accounts.map((a) => ({ value: a.id, label: `Pagó: ${a.name}` }))} />
             <ParamSelect param="proveedor" value={supplierFilter} allLabel="Todos los proveedores"
               options={suppliers.map((s) => ({ value: s.id, label: s.name }))} />
           </div>
@@ -198,7 +232,7 @@ export default async function GastosPage({ searchParams }: { searchParams: SP })
                 {list.map((e) => {
                   const u = e.unit_id ? unitById.get(e.unit_id) : null;
                   return (
-                    <tr key={e.id} className="border-b bg-card last:border-0">
+                    <tr key={e.id} id={`e-${e.id}`} className="border-b bg-card last:border-0 target:bg-primary/10">
                       <td className="px-3 py-2 whitespace-nowrap">{fmtDate(e.expense_date)}</td>
                       <td className="px-3 py-2 text-xs text-muted-foreground">{KIND_LABEL[e.kind]}</td>
                       <td className="px-3 py-2">{categoryLabel(e.category)}</td>
@@ -212,17 +246,29 @@ export default async function GastosPage({ searchParams }: { searchParams: SP })
                           </span>
                         )}
                         {e.description && <div className="text-xs text-muted-foreground">{e.description}</div>}
+                        {e.created_by && <div className="text-[10px] text-muted-foreground">cargó {personName.get(e.created_by) ?? "—"}</div>}
                       </td>
                       <td className="px-3 py-2 text-right font-mono whitespace-nowrap">{money(e.amount, e.currency)}</td>
                       <td className="px-3 py-2">
-                        <span className={cn("text-xs", e.paid_at ? "text-success" : "text-warning-foreground")}>
-                          {e.paid_at ? `Pagado ${fmtDate(e.paid_at)}` : `Adeudado${e.due_date ? ` · vence ${fmtDate(e.due_date)}` : ""}`}
-                        </span>
+                        <PayState paid={e.paid_amount} amount={e.amount} currency={e.currency} paidAt={e.paid_at} dueDate={e.due_date} />
+                        {paidFrom.get(e.id) && (
+                          <div className="text-[10px] text-muted-foreground">
+                            {[...paidFrom.get(e.id)!].map((a) => accName.get(a)).join(", ")}
+                          </div>
+                        )}
+                        {e.paid_at && !hasMov.has(e.id) && <div className="text-[10px] text-muted-foreground">antes del sistema</div>}
                       </td>
                       <td className="px-3 py-2">
+                        <div className="flex justify-end">
+                        <AttachmentsButton companyId={ctx.companyId} entity={{ type: "expense", id: e.id }} unitId={e.unit_id} files={filesBy.get(e.id) ?? []} isAdmin={ctx.isAdmin} />
                         <ExpenseRowActions
                           id={e.id}
-                          paid={!!e.paid_at}
+                          balance={expenseBalance(e)}
+                          currency={e.currency}
+                          settledOutside={!!e.paid_at && !hasMov.has(e.id)}
+                          hasPayments={hasMov.has(e.id)}
+                          isAdmin={ctx.isAdmin}
+                          accounts={accountOpts}
                           dialog={{
                             kind: e.kind,
                             unit: u ? { id: u.id, currency: u.currency, consignment: u.origin === "consignment" } : undefined,
@@ -240,12 +286,14 @@ export default async function GastosPage({ searchParams }: { searchParams: SP })
                               usd_rate: e.usd_rate ? String(Math.round(e.usd_rate)) : "",
                               expense_date: e.expense_date,
                               due_date: e.due_date ?? "",
-                              paid: !!e.paid_at,
-                              paid_at: e.paid_at ?? "",
                               charged_to_owner: e.charged_to_owner,
+                              frequency: e.frequency ?? "",
                             },
+                            paidAmount: e.paid_amount,
+                            requireReason: !!u && (u.status === "sold" || u.status === "delivered"),
                           }}
                         />
+                        </div>
                       </td>
                     </tr>
                   );

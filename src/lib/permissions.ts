@@ -454,15 +454,31 @@ export const CAPABILITIES: Record<Capability, CapabilityRule> = {
     askInstead: "el admin de la concesionaria",
   },
   "finance:manage": {
-    label: "Ver y cargar Finanzas (stock, márgenes, gastos, proveedores y cashflow)",
+    label: "Ver y cargar Finanzas (stock de usados y 0km, cajas, cobros y pagos, gastos, proveedores, créditos y cashflow)",
     roles: ["admin", "manager"],
     scope: {
-      admin: "toda la concesionaria, incluidos los gastos generales sin sucursal",
-      manager: "las sucursales de su perfil y de sus gerencias",
+      admin:
+        "toda la concesionaria: todas las cajas, gastos generales sin sucursal, documentos restringidos; crea y cierra cajas, concilia, corrige unidades vendidas con motivo y deshace ventas",
+      manager:
+        "las sucursales de su perfil y de sus gerencias, y las cajas de esas sucursales marcadas como visibles para gerentes (o de las que es responsable); no ve la cédula/título marcados como sólo administradores",
     },
     where: { admin: "/admin/finanzas", manager: "/admin/finanzas" },
     askInstead: "el admin de la concesionaria",
-    tables: ["stock_units", "fin_expenses", "fin_suppliers"],
+    tables: [
+      "stock_units",
+      "fin_expenses",
+      "fin_suppliers",
+      "fin_accounts",
+      "fin_movements",
+      "fin_dues",
+      "fin_loans",
+      "fin_rates",
+      "fin_files",
+      "unit_inspections",
+      "unit_defects",
+      "fin_checklist_items",
+      "fin_audit_log",
+    ],
   },
 
   // ----------------------------------------------------------- Plataforma --

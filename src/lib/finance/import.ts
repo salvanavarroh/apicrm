@@ -26,6 +26,13 @@ export type UnitImportRow = {
   sale_price?: string;
   repairs?: string;
   notes?: string;
+  vin?: string;
+  engine_number?: string;
+  internal_code?: string;
+  location?: string;
+  fuel?: string;
+  description?: string;
+  purchased_from?: string;
 };
 
 export const IMPORT_FIELDS: { key: keyof UnitImportRow; label: string; aliases: string[] }[] = [
@@ -50,6 +57,13 @@ export const IMPORT_FIELDS: { key: keyof UnitImportRow; label: string; aliases: 
   { key: "sale_price", label: "Precio de venta", aliases: ["precio venta", "precio de venta", "vendido en", "venta"] },
   { key: "repairs", label: "Reparaciones", aliases: ["reparaciones", "gastos", "preparacion", "preparación", "taller"] },
   { key: "notes", label: "Notas", aliases: ["notas", "observaciones", "obs", "comentarios"] },
+  { key: "vin", label: "Chasis / VIN", aliases: ["chasis", "vin", "nro chasis", "numero de chasis", "número de chasis"] },
+  { key: "engine_number", label: "Número de motor", aliases: ["motor", "nro motor", "numero de motor", "número de motor"] },
+  { key: "internal_code", label: "Código interno", aliases: ["codigo", "código", "codigo interno", "código interno", "id interno", "stock id", "interno"] },
+  { key: "location", label: "Ubicación física", aliases: ["ubicacion", "ubicación", "ubicacion fisica", "playa", "deposito", "depósito"] },
+  { key: "fuel", label: "Combustible", aliases: ["combustible", "fuel"] },
+  { key: "description", label: "Descripción", aliases: ["descripcion", "descripción", "detalle", "estado general"] },
+  { key: "purchased_from", label: "Comprado a", aliases: ["comprado a", "vendedor original", "proveedor", "comprado por"] },
 ];
 
 const norm = (s: string) =>
@@ -165,10 +179,26 @@ export function normalizeImportRow(
       [/reserv|senad|señad/, "reserved"],
       [/prepar|taller|repar/, "preparing"],
       [/devuel/, "returned"],
+      [/entreg/, "delivered"],
+      [/baja/, "written_off"],
     ],
     "available" as const,
   );
-  if (soldAt && salePrice != null) status = "sold";
+  if (soldAt && salePrice != null && status !== "delivered") status = "sold";
+  // Entregada sin datos de venta no se puede guardar: queda como vendida si los
+  // tiene, o disponible si no.
+  if (status === "delivered" && (!soldAt || salePrice == null)) status = "available";
+  const fuel = pick(
+    r.fuel,
+    [
+      [/diesel|gasoil|gas oil/, "diesel"],
+      [/gnc/, "gnc"],
+      [/hibrid/, "hibrido"],
+      [/electr/, "electrico"],
+      [/nafta|gasolina/, "nafta"],
+    ],
+    "" as const,
+  );
 
   const currency = /usd|u\$s|us\$|d[oó]lar/i.test(r.currency ?? "") ? "USD" : "ARS";
   const commissionRaw = (r.commission ?? "").trim();
@@ -203,9 +233,17 @@ export function normalizeImportRow(
       consignor_name: r.consignor_name ?? null,
       commission_type: commissionType,
       commission_value: commissionType ? commissionVal : null,
-      sold_at: status === "sold" ? soldAt : null,
-      sale_price: status === "sold" ? salePrice : null,
+      sold_at: status === "sold" || status === "delivered" ? soldAt : null,
+      sale_price: status === "sold" || status === "delivered" ? salePrice : null,
+      delivered_at: status === "delivered" ? soldAt : null,
       paperwork_currency: "ARS",
+      vin: r.vin?.trim() || null,
+      engine_number: r.engine_number?.trim() || null,
+      internal_code: r.internal_code?.trim() || null,
+      location: r.location?.trim() || null,
+      fuel: fuel || null,
+      description: r.description?.trim() || null,
+      purchased_from: r.purchased_from?.trim() || null,
     },
   };
 }

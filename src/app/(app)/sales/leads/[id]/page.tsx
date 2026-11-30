@@ -14,6 +14,8 @@ import {
 } from "@/components/leads/ficha-blocks";
 import { LeadAdCreativeBlock } from "@/components/leads/lead-ad-creative";
 import { InterestsSection } from "@/components/leads/interests-section";
+import { LeadVehiclesSection } from "@/components/leads/lead-vehicles-section";
+import { loadLeadVehicles } from "@/lib/lead-vehicles";
 import { interestValue } from "@/lib/lead-interests";
 import { EditContactDialog } from "@/components/leads/edit-contact-dialog";
 import { LeadIdentityHeader } from "@/components/leads/lead-identity-header";
@@ -228,6 +230,8 @@ export default async function SalesLeadDetailPage({
   const valuations = await listLeadValuations(lead.id);
 
 
+  const leadVehicles = await loadLeadVehicles(supabase, lead.id);
+
   return (
     <div className="flex flex-col gap-6">
       <Link
@@ -318,6 +322,11 @@ export default async function SalesLeadDetailPage({
               interests={interests ?? []}
             />
           </Card>
+          <LeadVehiclesSection
+            leadId={lead.id}
+            vehicles={leadVehicles.vehicles}
+            units={leadVehicles.units}
+          />
           <UsedCarSection
             leadId={lead.id}
             valuations={valuations}

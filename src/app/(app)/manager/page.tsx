@@ -18,6 +18,8 @@ import { KpiCard } from "@/components/kpi-card";
 import { LeadStatusBadge } from "@/components/leads/lead-status-badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { HomeModeSwitch } from "@/components/finance/home-mode-switch";
+import { resolveHomeMode, UsedHome } from "@/components/finance/used-home";
 import { actingManagerId, requireRole } from "@/lib/auth";
 import { fetchPaged } from "@/lib/leads-fetch";
 import { fullName, type LeadStatus } from "@/lib/leads";
@@ -53,8 +55,18 @@ type TeamLead = {
   campaign_id: string | null;
 };
 
-export default async function ManagerHomePage() {
+export default async function ManagerHomePage({
+  searchParams,
+}: {
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const profile = await requireRole(["manager", "supervisor"]);
+  // Selector 0 km / Planes ↔ Usados: los gerentes ven Finanzas (los
+  // supervisores no).
+  const canUsados = profile.role === "manager";
+  if (canUsados && (await resolveHomeMode(searchParams)) === "usados") {
+    return <UsedHome leadBase="/manager/leads" />;
+  }
   const supabase = await createClient();
   // El supervisor (sub-gerente) trabaja sobre el equipo de su gerente padre.
   const managerId = actingManagerId(profile);
@@ -234,11 +246,14 @@ export default async function ManagerHomePage() {
             necesitan atención.
           </p>
         </div>
+        <div className="flex flex-wrap items-center gap-2">
+        {canUsados && <HomeModeSwitch mode="general" />}
         <Button variant="outline" asChild>
           <Link href="/manager/reports">
             <TrendingUp className="mr-2 size-4" /> Informe ejecutivo
           </Link>
         </Button>
+        </div>
       </header>
 
       {/* 1. Datos generales ------------------------------------------------ */}

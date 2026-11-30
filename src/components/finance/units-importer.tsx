@@ -10,6 +10,7 @@ import { importUnits } from "@/app/(app)/admin/finanzas/actions";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
 import {
   Select,
   SelectContent,
@@ -25,17 +26,17 @@ import {
 } from "@/lib/finance/import";
 import { CONDITION_LABEL, ORIGIN_LABEL, STATUS_LABEL } from "@/lib/finance/labels";
 
-import { Field } from "./unit-dialog";
+import { Field } from "./fields";
 
 const SAMPLE_HEADERS = [
-  "Sucursal", "Tipo", "Origen", "Estado", "Marca", "Modelo", "Versión", "Año", "Km",
-  "Patente", "Moneda", "Fecha ingreso", "Valor compra", "Precio lista", "Dueño",
-  "Comisión", "Fecha venta", "Precio venta", "Reparaciones", "Notas",
+  "Sucursal", "Código interno", "Tipo", "Origen", "Estado", "Marca", "Modelo", "Versión", "Año", "Km",
+  "Patente", "Color", "Combustible", "Chasis", "Motor", "Ubicación", "Moneda", "Fecha ingreso", "Valor compra",
+  "Comprado a", "Precio lista", "Dueño", "Comisión", "Fecha venta", "Precio venta", "Reparaciones", "Notas",
 ];
 const SAMPLE_ROWS = [
-  ["", "Usado", "Compra", "Disponible", "Volkswagen", "Gol Trend", "1.6 Highline", 2019, 68000, "AC123BD", "ARS", "15/09/2026", 9500000, 12900000, "", "", "", "", 650000, ""],
-  ["", "Usado", "Consignación", "Disponible", "Toyota", "Hilux", "SRV 4x4", 2021, 52000, "AE456FG", "USD", "02/10/2026", "", 34000, "Juan Pérez", "5%", "", "", "", ""],
-  ["", "0km", "Compra", "Vendida", "Fiat", "Cronos", "Drive 1.3", 2026, 0, "", "ARS", "01/08/2026", 21000000, 24500000, "", "", "20/10/2026", 24200000, "", ""],
+  ["", "U-001", "Usado", "Compra", "Disponible", "Volkswagen", "Gol Trend", "1.6 Highline", 2019, 68000, "AC123BD", "Blanco", "Nafta", "9BWAB45U0KT000001", "CFZ123456", "Playa", "ARS", "15/09/2026", 9500000, "Particular", 12900000, "", "", "", "", 650000, ""],
+  ["", "U-002", "Usado", "Consignación", "Disponible", "Toyota", "Hilux", "SRV 4x4", 2021, 52000, "AE456FG", "Gris", "Diésel", "", "", "Salón", "USD", "02/10/2026", "", "", 34000, "Juan Pérez", "5%", "", "", "", ""],
+  ["", "U-003", "0km", "Compra", "Vendida", "Fiat", "Cronos", "Drive 1.3", 2026, 0, "", "Rojo", "Nafta", "", "", "", "ARS", "01/08/2026", 21000000, "Fábrica", 24500000, "", "", "20/10/2026", 24200000, "", ""],
 ];
 
 export function UnitsImporter({ branches }: { branches: { id: string; name: string }[] }) {
@@ -46,6 +47,9 @@ export function UnitsImporter({ branches }: { branches: { id: string; name: stri
   const [mapping, setMapping] = useState<Record<string, keyof UnitImportRow | "">>({});
   const [branchId, setBranchId] = useState(branches[0]?.id ?? "");
   const [fileName, setFileName] = useState("");
+  // Stock que ya existía: las compras, reparaciones y ventas se pagaron/cobraron
+  // antes de usar el sistema. No generan deudas ni mueven cajas.
+  const [historical, setHistorical] = useState(true);
 
   async function pick(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -89,7 +93,7 @@ export function UnitsImporter({ branches }: { branches: { id: string; name: stri
 
   function submit() {
     start(async () => {
-      const r = await importUnits(mapped, branchId);
+      const r = await importUnits(mapped, branchId, historical);
       if (!r.ok) return void toast.error(r.message);
       if (r.failed.length) {
         toast.warning(
@@ -114,7 +118,7 @@ export function UnitsImporter({ branches }: { branches: { id: string; name: stri
           Subí tu planilla de stock (.xlsx o .csv). Las columnas se reconocen por el
           nombre y podés corregirlas abajo. Sólo marca y modelo son obligatorios.
           Si la planilla tiene una columna de reparaciones, se carga como un gasto
-          pagado de la unidad.
+          de la unidad (suma al costo y al margen).
         </p>
         <div className="flex flex-wrap items-end gap-3">
           <div className="w-72">
@@ -134,6 +138,16 @@ export function UnitsImporter({ branches }: { branches: { id: string; name: stri
               </Select>
             </Field>
           </div>
+          <label className="flex max-w-md items-start gap-2 text-sm">
+            <Switch checked={historical} onCheckedChange={setHistorical} className="mt-0.5" />
+            <span>
+              <b>Es el stock que ya tenía la agencia.</b>{" "}
+              <span className="text-muted-foreground">
+                Las compras, reparaciones y ventas de la planilla quedan saldadas antes del sistema: no aparecen como
+                deudas ni mueven cajas. Apagalo si las compras todavía se deben.
+              </span>
+            </span>
+          </label>
           <Button variant="outline" className="bg-card" onClick={downloadSample}>
             <Download className="mr-2 size-4" /> Planilla de ejemplo
           </Button>

@@ -591,67 +591,142 @@ Código: `src/app/(app)/sales/leads/[id]/quote/new/quote-builder.tsx`,
 
 ---
 
-## 21. Finanzas: stock, márgenes, gastos, proveedores y cashflow
+## 21. Finanzas y Usados: stock, cajas, cobros y pagos, gastos, créditos y cashflow
 
 **Quién lo ve:** Admin (toda la concesionaria) y Gerente (sólo las sucursales de
-su perfil y de sus gerencias). Supervisores, vendedores y proveedores de datos
-no lo ven. Menú **Finanzas** (`/admin/finanzas`). Es información de **gestión,
-no contabilidad**: no calcula IVA ni hace asientos ni factura.
+su perfil y de sus gerencias, y las cajas visibles para gerentes o de las que es
+responsable). Supervisores, vendedores y proveedores de datos no lo ven. Menú
+**Finanzas** (`/admin/finanzas`). Es información de **gestión, no
+contabilidad**: no calcula IVA, no hace asientos ni facturación fiscal.
 
-**Pestañas:**
+**Inicio en modo Usados:** en el Inicio (Admin y Gerente) hay un selector
+**"0 km / Planes de ahorro ↔ Usados"**. En Usados muestra unidades en stock
+(propias y consignadas), disponibles, reservadas, en revisión, vendidas en el
+mes, capital invertido, valor de consignaciones, a cobrar, a pagar, saldos de
+caja y accesos rápidos (nueva unidad, operaciones pendientes, gastos sin
+imputar, cobros vencidos, cajas). El selector se recuerda.
 
-- **Panel**: total invertido en stock, consignaciones, margen promedio y la
-  lista de operaciones vendidas con el margen de cada una (click → ficha).
-  Filtros: sucursal, período y 0km/usados.
-- **Stock**: las unidades (0km y usados). Botón **Nueva unidad** o **Importar
-  Excel**. Cada unidad tiene ficha con sus gastos, **Registrar venta**, editar y
-  eliminar.
-- **Gastos**: gastos fijos y variables (alquiler, sueldos, publicidad…) y el
-  resumen de todos los gastos por proveedor y por categoría, con lo **pagado** y
-  lo **adeudado**. Botón **Copiar fijos del mes anterior** (sólo Admin): copia
-  los fijos como adeudados para revisarlos y marcarlos pagados.
-- **Proveedores**: talleres, chapistas, detail, gomerías, gestores. Cuánto se le
-  gastó a cada uno y cuánto se le debe. No confundir con el rol "Proveedor"
-  (el que carga leads).
-- **Cashflow**: entradas y salidas de plata mes a mes, por moneda, con neto,
-  acumulado y lo que queda a pagar.
+**Pestañas de Finanzas:**
+
+- **Panel**: el mismo resumen del modo Usados + márgenes del período y la lista
+  de operaciones vendidas (margen, %, gestoría, estado de cobro). Filtros:
+  sucursal, período, 0km/usados, tenencia, vendedor y estado de cobro. Los
+  totales se calculan sobre las mismas operaciones que muestra la tabla.
+- **Stock**: unidades con foto, tenencia, estado, costo acumulado, precio y
+  margen (real o estimado). Filtros: estado, tenencia (propio/consignado),
+  origen, 0km/usado, sucursal, responsable, rango de precio y fecha de ingreso;
+  búsqueda por dominio, marca, modelo, código interno o VIN.
+- **Cajas**: cada caja o cuenta (efectivo o banco) con su saldo en pesos y en
+  dólares, y la **Caja general** que las suma por moneda. Libro de movimientos
+  con filtros (período, caja, moneda, categoría, usuario, sucursal), saldo
+  inicial/ingresos/egresos/saldo final, transferencias entre cajas, cambio de
+  moneda, aportes y retiros de socios, ajustes.
+- **Cobros y pagos**: lo que nos deben (separado contado y ventas a crédito) y
+  lo que debemos (gastos, compras de unidades, liquidaciones a consignantes,
+  cuotas de créditos), con vencidos y pagos parciales.
+- **Gastos**: fijos (con frecuencia) y variables, y el resumen por proveedor y
+  categoría: registrado, pagado y saldo. Filtro por la caja que pagó.
+  Comprobantes adjuntos. **Copiar fijos del mes anterior** (Admin).
+- **Proveedores**: ficha con rubro, contacto, CUIT, dirección y datos para
+  pagarle (CBU/alias). Registrado, pagado y saldo por proveedor y período.
+- **Créditos**: recibidos por la agencia y otorgados (incluida la financiación
+  de una venta). Capital, cuotas con capital e interés, saldo, vencimientos.
+- **Cashflow**: mes a mes por moneda, desde las cajas.
+- **Configuración**: lista de verificación del ingreso y cotizaciones.
+
+**Ficha de la unidad** (Stock → click): pestañas *Resumen* (datos registrales:
+VIN, motor, código interno, ubicación, combustible, responsable; tenencia;
+estado con fecha y quién lo cambió; venta; margen con su fórmula; gastos),
+*Fotos y documentos* (galería con foto principal; cédula, título y boleto son
+sólo para administradores por defecto), *Ingreso* (inspección), *Defectos*,
+*Cobros y pagos*, *Consultas* (leads que preguntaron por esa unidad) e
+*Historial* (todo cambio con valor anterior y nuevo, usuario, fecha y motivo).
+Estados: en revisión/preparación, disponible, reservada, vendida, entregada,
+devuelta al dueño (consignación) y dada de baja.
+
+**Ingreso e inspección:** *Ficha → Ingreso → Hacer inspección de ingreso*. Fecha,
+responsable, km, combustible, estado general, lista de verificación (cada ítem:
+presente, falta o no aplica, con observación y foto), estado exterior, interior,
+mecánico y neumáticos. Se guarda como borrador y se completa en etapas. Los
+**defectos** tienen área, prioridad, responsable, proveedor y fecha; al marcarlo
+**Reparado** se carga lo que costó como gasto de la unidad (y su pago).
+
+**Cómo se mueve la plata (la regla):** todo cobro o pago es un **movimiento de
+una caja**. Lo pagado de un gasto, de una cuota o de la compra de una unidad se
+calcula de esos movimientos, así un gasto aparece **una sola vez** en la caja,
+el cashflow y el proveedor. Un movimiento **no se borra ni se le cambia el
+importe**: se **revierte** (con motivo) y se carga de nuevo. Una caja se puede
+**cerrar** hasta una fecha (Admin) y los movimientos se pueden **conciliar**
+(Admin).
+
+- **Comprar una unidad** (origen compra) genera solo la deuda "Compra" con quien
+  se la vendió; se paga ahora desde una caja o queda a pagar. Una **toma en parte
+  de pago** no sale de caja: su valor se aplica como **permuta** en la venta del
+  otro auto.
+- **Seña**: *Ficha → Seña*. Reserva la unidad y entra a una caja. Después cuenta
+  como parte del precio.
+- **Registrar venta**: precio, comprador, vendedor, forma de pago, entrega,
+  gestoría y el **plan de cobro**: contado (cobrado ahora o no), cuotas,
+  permuta (usado que entra) y **crédito de la agencia** (genera las cuotas con
+  capital e interés). Muestra cuánto falta planificar.
+- **Consignación**: la base no deja cargarle valor de compra (no es capital
+  propio). Al venderla se elige quién cobra: si cobra la agencia, se genera la
+  **liquidación al dueño** = venta − comisión − gastos a cargo del dueño (o el
+  monto pactado); si cobra el dueño, se le cobra a él la comisión + esos gastos.
+- **Gestoría cobrada** genera su cuenta a cobrar.
+- **Pagos parciales**: botón *Pagar/Cobrar* en cada cuenta; puede ser parcial.
+- **Egreso sin imputar**: si se cargó una salida de caja como gasto sin decir de
+  qué, aparece como pendiente de imputar (*Cajas → Imputar*).
+- **Saldado antes del sistema** (Admin): marca algo como pagado sin mover caja,
+  para lo que ya estaba pago al empezar (la importación de stock histórico lo
+  hace sola).
+- **Deshacer una venta** (Admin, con motivo): sólo si no hay cobros de esa venta
+  (se revierten antes). Las señas quedan.
+- Una unidad **vendida** sólo la corrige un Admin y pide motivo; un Gerente sólo
+  puede marcarla entregada. Una unidad con plata movida no se borra: se da de baja.
 
 **Cómo se calcula:**
 
-- **Total invertido** = valor de compra de las unidades propias que siguen en
-  stock (en preparación, disponibles o reservadas). Se muestra también "con
-  reparaciones". Las **consignaciones no son stock invertido**: se cuentan aparte.
-- **Margen stock propio** = precio de venta − (valor de compra + reparaciones).
-  El % es **sobre lo que costó** (compra + reparaciones). El promedio está
-  ponderado por plata.
-- **Margen consignación** = comisión − gastos que pagó la agencia. La comisión
-  puede ser **%** sobre el precio de venta o **monto fijo**. Un gasto marcado
-  **"se le descuenta al dueño"** no afecta el margen.
-- **Margen gestoría** = lo cobrado al cliente por la gestoría (se carga al
-  registrar la venta) − los gastos de categoría *Gestoría* de esa unidad.
-- En una unidad en stock se ve el **margen esperado** si se vende al precio de
-  lista.
+- **Capital invertido** = valor de compra de las unidades propias en stock. Se
+  muestra también "con gastos". Las consignaciones se muestran aparte (precio de
+  lista) y **no son capital propio**.
+- **Margen stock propio** = precio de venta − valor de compra − gastos directos
+  de la unidad. El % es **sobre el costo** (compra + gastos). Promedio ponderado.
+- **Margen consignación** = comisión − gastos que absorbió la agencia, % sobre
+  la comisión.
+- **Margen gestoría** = cobrado al cliente − gastos de categoría *Gestoría*.
+- En stock se muestra el **margen estimado** al precio de lista.
 
-**Monedas:** cada importe tiene su moneda (pesos o dólares). No se suman monedas
-distintas: el panel, los gastos y el cashflow se muestran separados por moneda.
-Si un auto está en dólares y un gasto en pesos, al cargar el gasto se pide la
-**cotización** para sumarlo al margen; sin cotización queda afuera y se avisa.
+**Monedas:** pesos y dólares nunca se suman. Cada pago va en la moneda de lo que
+paga. Para pasar de una a otra está el **cambio de moneda** (con su cotización).
+El cashflow tiene una **vista equivalente** que usa la cotización registrada al
+cierre de cada mes (*Configuración → Cotizaciones*) sin tocar los importes.
 
-**Cashflow:** entradas = venta de stock propio, comisión de consignaciones,
-gestoría cobrada y recupero de gastos a cargo del dueño (a la fecha de venta).
-Salidas = compra de unidades a su fecha de ingreso (una toma en parte de pago
-cuenta como salida) y gastos **pagados** a su fecha de pago. Lo adeudado se
-muestra aparte, en el mes en que vence.
+**Cashflow:** saldo inicial, ingresos y egresos por categoría, neto y saldo
+final, por caja o consolidado. Las transferencias entre cajas no son ingreso ni
+egreso. Una permuta no es plata. Debajo, la **proyección**: cobros y pagos
+pendientes en el mes en que vencen (lo vencido, en el mes actual) y el saldo
+proyectado, separados de lo ya cobrado/pagado. Cada número lleva al detalle.
 
-**Importar stock desde Excel:** *Finanzas → Stock → Importar Excel*. Las
-columnas se reconocen por nombre (marca, modelo, patente/dominio, valor de
-compra, precio de lista, origen, comisión, fecha y precio de venta,
-reparaciones…) y se pueden corregir. Sólo marca y modelo son obligatorios. Hay
-una planilla de ejemplo para descargar. Una columna de reparaciones entra como
-un gasto pagado de la unidad.
+**Consultas de usados:** siguen entrando por Inbox y pipeline. En la ficha del
+lead, *Consultas → Desde el stock* asocia la unidad concreta (también la puede
+vincular un vendedor; ve sólo datos públicos, sin costos). La unidad muestra sus
+consultas en la pestaña *Consultas*.
 
-Código: `src/lib/finance/` (cálculos en `calc.ts`, importación en
-`import.ts`), pantallas en `src/app/(app)/admin/finanzas/`, tablas
-`stock_units`, `fin_expenses`, `fin_suppliers`
-(`supabase/migrations/20261126120000_finanzas_stock_gastos.sql`).
-Test: `pnpm test:finance`.
+**Importar stock desde Excel:** *Finanzas → Stock → Importar Excel*. Columnas
+por nombre (marca, modelo, dominio, VIN, motor, código, ubicación, combustible,
+valor de compra, comprado a, precio de lista, origen, comisión, fecha y precio
+de venta, reparaciones…). Sólo marca y modelo son obligatorios. Con la opción
+**"Es el stock que ya tenía la agencia"** (prendida por defecto) las compras,
+reparaciones y ventas quedan saldadas antes del sistema: no aparecen como
+deudas ni mueven cajas.
+
+Código: `src/lib/finance/` (cálculos en `calc.ts`, datos en `data.ts`, resumen
+en `overview.ts`, importación en `import.ts`), pantallas en
+`src/app/(app)/admin/finanzas/`, acciones en `actions.ts`, `money-actions.ts` y
+`ficha-actions.ts`. Migraciones `20261126120000_finanzas_stock_gastos.sql` y
+`20261130*_usados_*.sql` (operaciones atómicas en funciones `fin_register_sale`,
+`fin_register_deposit`, `fin_unregister_sale`, `fin_reverse_movement`,
+`fin_transfer`, `fin_create_loan`). Tests: `pnpm test:finance` (cálculos) y
+`scripts/test-finance-db.sh` (triggers, RLS y operaciones en la base; todo se
+deshace).

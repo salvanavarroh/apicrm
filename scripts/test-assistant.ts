@@ -67,6 +67,7 @@ console.log("\n— El ruteador —");
 const ROUTES: [string, string, string | undefined][] = [
   // Producto: lo que no matchea nada cae acá, que es la ruta segura.
   ["¿Cómo genero un presupuesto?", "producto", undefined],
+  ["¿cómo envío un presupuesto por WhatsApp?", "producto", undefined],
   ["qué es el pool de leads", "producto", undefined],
   ["cómo funciona el reingreso de un cliente", "producto", undefined],
   ["explicame la asignación automática", "producto", undefined],
@@ -92,6 +93,11 @@ const ROUTES: [string, string, string | undefined][] = [
   ["cuánto vendimos este mes", "datos", "misNumeros"],
   ["¿qué tareas tengo hoy?", "datos", "misTareas"],
   ["tengo visitas mañana", "datos", "misTareas"],
+  // Reporte de cliente (nov-2026): las dos caían en producto → "no lo encontré".
+  ["tareas para hoy?", "datos", "misTareas"],
+  ["que presupuestos debo enviar?", "datos", "misTareas"],
+  ["presupuestos pendientes", "datos", "misTareas"],
+  ["¿qué presupuestos me faltan mandar?", "datos", "misTareas"],
   ["¿cómo viene la carga del equipo?", "datos", "miEquipo"],
   ["mis vendedores", "datos", "miEquipo"],
   ["¿ya aprobaron mi venta?", "datos", "estadoDeVenta"],

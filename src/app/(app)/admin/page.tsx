@@ -18,6 +18,8 @@ import { Button } from "@/components/ui/button";
 import { AgendaCalendar } from "@/components/dashboard/agenda-calendar";
 import { DonutStat } from "@/components/donut-stat";
 import { KpiCard } from "@/components/kpi-card";
+import { HomeModeSwitch } from "@/components/finance/home-mode-switch";
+import { resolveHomeMode, UsedHome } from "@/components/finance/used-home";
 import { createClient } from "@/lib/supabase/server";
 import { requireRole } from "@/lib/auth";
 import { formatARS } from "@/lib/format";
@@ -36,9 +38,18 @@ const ACTIVE_LEAD_STATUSES: LeadStatus[] = [
   "quoted",
 ];
 
-export default async function AdminHomePage() {
+export default async function AdminHomePage({
+  searchParams,
+}: {
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const profile = await requireRole(["admin"]);
   if (!profile.company_id) return null;
+
+  // Selector 0 km / Planes ↔ Usados (spec de Usados, §1).
+  if ((await resolveHomeMode(searchParams)) === "usados") {
+    return <UsedHome leadBase="/admin/leads" />;
+  }
 
   const supabase = await createClient();
 
@@ -227,6 +238,7 @@ export default async function AdminHomePage() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          <HomeModeSwitch mode="general" />
           <Button variant="outline" asChild>
             <Link href="/admin/reports">
               <TrendingUp className="mr-2 size-4" /> Informe ejecutivo

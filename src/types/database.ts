@@ -1231,6 +1231,279 @@ export type Database = {
           },
         ]
       }
+      fin_accounts: {
+        Row: {
+          active: boolean
+          branch_id: string | null
+          company_id: string
+          created_at: string
+          id: string
+          kind: string
+          locked_until: string | null
+          name: string
+          notes: string | null
+          opening_ars: number
+          opening_date: string
+          opening_usd: number
+          responsible_id: string | null
+          sort: number
+          updated_at: string
+          visibility: string
+        }
+        Insert: {
+          active?: boolean
+          branch_id?: string | null
+          company_id: string
+          created_at?: string
+          id?: string
+          kind?: string
+          locked_until?: string | null
+          name: string
+          notes?: string | null
+          opening_ars?: number
+          opening_date?: string
+          opening_usd?: number
+          responsible_id?: string | null
+          sort?: number
+          updated_at?: string
+          visibility?: string
+        }
+        Update: {
+          active?: boolean
+          branch_id?: string | null
+          company_id?: string
+          created_at?: string
+          id?: string
+          kind?: string
+          locked_until?: string | null
+          name?: string
+          notes?: string | null
+          opening_ars?: number
+          opening_date?: string
+          opening_usd?: number
+          responsible_id?: string | null
+          sort?: number
+          updated_at?: string
+          visibility?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fin_accounts_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fin_accounts_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fin_accounts_responsible_id_fkey"
+            columns: ["responsible_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      fin_audit_log: {
+        Row: {
+          action: string
+          actor_id: string | null
+          branch_id: string | null
+          changes: Json | null
+          company_id: string
+          created_at: string
+          id: number
+          reason: string | null
+          record_id: string
+          table_name: string
+          unit_id: string | null
+        }
+        Insert: {
+          action: string
+          actor_id?: string | null
+          branch_id?: string | null
+          changes?: Json | null
+          company_id: string
+          created_at?: string
+          id?: number
+          reason?: string | null
+          record_id: string
+          table_name: string
+          unit_id?: string | null
+        }
+        Update: {
+          action?: string
+          actor_id?: string | null
+          branch_id?: string | null
+          changes?: Json | null
+          company_id?: string
+          created_at?: string
+          id?: number
+          reason?: string | null
+          record_id?: string
+          table_name?: string
+          unit_id?: string | null
+        }
+        Relationships: []
+      }
+      fin_checklist_items: {
+        Row: {
+          active: boolean
+          company_id: string
+          created_at: string
+          id: string
+          label: string
+          sort: number
+        }
+        Insert: {
+          active?: boolean
+          company_id: string
+          created_at?: string
+          id?: string
+          label: string
+          sort?: number
+        }
+        Update: {
+          active?: boolean
+          company_id?: string
+          created_at?: string
+          id?: string
+          label?: string
+          sort?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fin_checklist_items_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      fin_dues: {
+        Row: {
+          amount: number
+          branch_id: string | null
+          cancelled_at: string | null
+          capital: number | null
+          company_id: string
+          counterparty: string | null
+          created_at: string
+          created_by: string | null
+          currency: string
+          description: string | null
+          direction: string
+          due_date: string | null
+          edit_reason: string | null
+          financed: boolean
+          id: string
+          installment_no: number | null
+          interest: number | null
+          loan_id: string | null
+          paid_amount: number
+          paid_at: string | null
+          settled_outside_at: string | null
+          source: string
+          unit_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          amount: number
+          branch_id?: string | null
+          cancelled_at?: string | null
+          capital?: number | null
+          company_id: string
+          counterparty?: string | null
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          description?: string | null
+          direction: string
+          due_date?: string | null
+          edit_reason?: string | null
+          financed?: boolean
+          id?: string
+          installment_no?: number | null
+          interest?: number | null
+          loan_id?: string | null
+          paid_amount?: number
+          paid_at?: string | null
+          settled_outside_at?: string | null
+          source: string
+          unit_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          branch_id?: string | null
+          cancelled_at?: string | null
+          capital?: number | null
+          company_id?: string
+          counterparty?: string | null
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          description?: string | null
+          direction?: string
+          due_date?: string | null
+          edit_reason?: string | null
+          financed?: boolean
+          id?: string
+          installment_no?: number | null
+          interest?: number | null
+          loan_id?: string | null
+          paid_amount?: number
+          paid_at?: string | null
+          settled_outside_at?: string | null
+          source?: string
+          unit_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fin_dues_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fin_dues_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fin_dues_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fin_dues_loan_id_fkey"
+            columns: ["loan_id"]
+            isOneToOne: false
+            referencedRelation: "fin_loans"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fin_dues_unit_id_fkey"
+            columns: ["unit_id"]
+            isOneToOne: false
+            referencedRelation: "stock_units"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       fin_expenses: {
         Row: {
           amount: number
@@ -1243,10 +1516,14 @@ export type Database = {
           currency: string
           description: string | null
           due_date: string | null
+          edit_reason: string | null
           expense_date: string
+          frequency: string | null
           id: string
           kind: string
+          paid_amount: number
           paid_at: string | null
+          settled_outside_at: string | null
           supplier_id: string | null
           unit_id: string | null
           updated_at: string
@@ -1263,10 +1540,14 @@ export type Database = {
           currency?: string
           description?: string | null
           due_date?: string | null
+          edit_reason?: string | null
           expense_date?: string
+          frequency?: string | null
           id?: string
           kind: string
+          paid_amount?: number
           paid_at?: string | null
+          settled_outside_at?: string | null
           supplier_id?: string | null
           unit_id?: string | null
           updated_at?: string
@@ -1283,10 +1564,14 @@ export type Database = {
           currency?: string
           description?: string | null
           due_date?: string | null
+          edit_reason?: string | null
           expense_date?: string
+          frequency?: string | null
           id?: string
           kind?: string
+          paid_amount?: number
           paid_at?: string | null
+          settled_outside_at?: string | null
           supplier_id?: string | null
           unit_id?: string | null
           updated_at?: string
@@ -1330,12 +1615,430 @@ export type Database = {
           },
         ]
       }
+      fin_files: {
+        Row: {
+          branch_id: string | null
+          company_id: string
+          created_at: string
+          created_by: string | null
+          doc_type: string | null
+          entity_id: string
+          entity_type: string
+          id: string
+          is_cover: boolean
+          kind: string
+          mime_type: string | null
+          path: string
+          restricted: boolean
+          size_bytes: number | null
+          sort: number
+          title: string | null
+          unit_id: string | null
+        }
+        Insert: {
+          branch_id?: string | null
+          company_id: string
+          created_at?: string
+          created_by?: string | null
+          doc_type?: string | null
+          entity_id: string
+          entity_type: string
+          id?: string
+          is_cover?: boolean
+          kind: string
+          mime_type?: string | null
+          path: string
+          restricted?: boolean
+          size_bytes?: number | null
+          sort?: number
+          title?: string | null
+          unit_id?: string | null
+        }
+        Update: {
+          branch_id?: string | null
+          company_id?: string
+          created_at?: string
+          created_by?: string | null
+          doc_type?: string | null
+          entity_id?: string
+          entity_type?: string
+          id?: string
+          is_cover?: boolean
+          kind?: string
+          mime_type?: string | null
+          path?: string
+          restricted?: boolean
+          size_bytes?: number | null
+          sort?: number
+          title?: string | null
+          unit_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fin_files_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fin_files_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fin_files_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fin_files_unit_id_fkey"
+            columns: ["unit_id"]
+            isOneToOne: false
+            referencedRelation: "stock_units"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      fin_loans: {
+        Row: {
+          annual_rate: number | null
+          branch_id: string | null
+          company_id: string
+          counterparty: string
+          created_at: string
+          created_by: string | null
+          currency: string
+          direction: string
+          edit_reason: string | null
+          id: string
+          installments_count: number | null
+          lead_id: string | null
+          notes: string | null
+          principal: number
+          start_date: string
+          status: string
+          unit_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          annual_rate?: number | null
+          branch_id?: string | null
+          company_id: string
+          counterparty: string
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          direction: string
+          edit_reason?: string | null
+          id?: string
+          installments_count?: number | null
+          lead_id?: string | null
+          notes?: string | null
+          principal: number
+          start_date?: string
+          status?: string
+          unit_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          annual_rate?: number | null
+          branch_id?: string | null
+          company_id?: string
+          counterparty?: string
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          direction?: string
+          edit_reason?: string | null
+          id?: string
+          installments_count?: number | null
+          lead_id?: string | null
+          notes?: string | null
+          principal?: number
+          start_date?: string
+          status?: string
+          unit_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fin_loans_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fin_loans_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fin_loans_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fin_loans_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fin_loans_unit_id_fkey"
+            columns: ["unit_id"]
+            isOneToOne: false
+            referencedRelation: "stock_units"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      fin_movements: {
+        Row: {
+          account_id: string | null
+          amount: number
+          branch_id: string | null
+          cash_date: string
+          category: string
+          company_id: string
+          concept: string | null
+          counterparty: string | null
+          created_at: string
+          created_by: string | null
+          currency: string
+          direction: string
+          due_id: string | null
+          edit_reason: string | null
+          expense_id: string | null
+          id: string
+          loan_id: string | null
+          method: string
+          notes: string | null
+          op_date: string
+          reconciled_at: string | null
+          reconciled_by: string | null
+          reverses_id: string | null
+          supplier_id: string | null
+          trade_in_unit_id: string | null
+          transfer_group: string | null
+          unit_id: string | null
+          updated_at: string
+          usd_rate: number | null
+        }
+        Insert: {
+          account_id?: string | null
+          amount: number
+          branch_id?: string | null
+          cash_date?: string
+          category: string
+          company_id: string
+          concept?: string | null
+          counterparty?: string | null
+          created_at?: string
+          created_by?: string | null
+          currency: string
+          direction: string
+          due_id?: string | null
+          edit_reason?: string | null
+          expense_id?: string | null
+          id?: string
+          loan_id?: string | null
+          method?: string
+          notes?: string | null
+          op_date?: string
+          reconciled_at?: string | null
+          reconciled_by?: string | null
+          reverses_id?: string | null
+          supplier_id?: string | null
+          trade_in_unit_id?: string | null
+          transfer_group?: string | null
+          unit_id?: string | null
+          updated_at?: string
+          usd_rate?: number | null
+        }
+        Update: {
+          account_id?: string | null
+          amount?: number
+          branch_id?: string | null
+          cash_date?: string
+          category?: string
+          company_id?: string
+          concept?: string | null
+          counterparty?: string | null
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          direction?: string
+          due_id?: string | null
+          edit_reason?: string | null
+          expense_id?: string | null
+          id?: string
+          loan_id?: string | null
+          method?: string
+          notes?: string | null
+          op_date?: string
+          reconciled_at?: string | null
+          reconciled_by?: string | null
+          reverses_id?: string | null
+          supplier_id?: string | null
+          trade_in_unit_id?: string | null
+          transfer_group?: string | null
+          unit_id?: string | null
+          updated_at?: string
+          usd_rate?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fin_movements_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: false
+            referencedRelation: "fin_accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fin_movements_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fin_movements_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fin_movements_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fin_movements_due_id_fkey"
+            columns: ["due_id"]
+            isOneToOne: false
+            referencedRelation: "fin_dues"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fin_movements_expense_id_fkey"
+            columns: ["expense_id"]
+            isOneToOne: false
+            referencedRelation: "fin_expenses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fin_movements_loan_id_fkey"
+            columns: ["loan_id"]
+            isOneToOne: false
+            referencedRelation: "fin_loans"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fin_movements_reconciled_by_fkey"
+            columns: ["reconciled_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fin_movements_reverses_id_fkey"
+            columns: ["reverses_id"]
+            isOneToOne: true
+            referencedRelation: "fin_movements"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fin_movements_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "fin_suppliers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fin_movements_trade_in_unit_id_fkey"
+            columns: ["trade_in_unit_id"]
+            isOneToOne: false
+            referencedRelation: "stock_units"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fin_movements_unit_id_fkey"
+            columns: ["unit_id"]
+            isOneToOne: false
+            referencedRelation: "stock_units"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      fin_rates: {
+        Row: {
+          company_id: string
+          created_at: string
+          created_by: string | null
+          id: string
+          rate_date: string
+          source: string | null
+          usd_rate: number
+        }
+        Insert: {
+          company_id: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          rate_date: string
+          source?: string | null
+          usd_rate: number
+        }
+        Update: {
+          company_id?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          rate_date?: string
+          source?: string | null
+          usd_rate?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fin_rates_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fin_rates_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       fin_suppliers: {
         Row: {
           active: boolean
+          address: string | null
+          bank_info: string | null
           category: string
           company_id: string
+          contact_name: string | null
           created_at: string
+          email: string | null
           id: string
           name: string
           notes: string | null
@@ -1345,9 +2048,13 @@ export type Database = {
         }
         Insert: {
           active?: boolean
+          address?: string | null
+          bank_info?: string | null
           category?: string
           company_id: string
+          contact_name?: string | null
           created_at?: string
+          email?: string | null
           id?: string
           name: string
           notes?: string | null
@@ -1357,9 +2064,13 @@ export type Database = {
         }
         Update: {
           active?: boolean
+          address?: string | null
+          bank_info?: string | null
           category?: string
           company_id?: string
+          contact_name?: string | null
           created_at?: string
+          email?: string | null
           id?: string
           name?: string
           notes?: string | null
@@ -2294,6 +3005,7 @@ export type Database = {
           lead_id: string
           notes: string | null
           preferred_color: string | null
+          stock_unit_id: string | null
           vehicle_brand: string | null
           vehicle_model: string | null
           vehicle_version: string | null
@@ -2305,6 +3017,7 @@ export type Database = {
           lead_id: string
           notes?: string | null
           preferred_color?: string | null
+          stock_unit_id?: string | null
           vehicle_brand?: string | null
           vehicle_model?: string | null
           vehicle_version?: string | null
@@ -2316,6 +3029,7 @@ export type Database = {
           lead_id?: string
           notes?: string | null
           preferred_color?: string | null
+          stock_unit_id?: string | null
           vehicle_brand?: string | null
           vehicle_model?: string | null
           vehicle_version?: string | null
@@ -2333,6 +3047,13 @@ export type Database = {
             columns: ["lead_id"]
             isOneToOne: false
             referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lead_vehicles_stock_unit_id_fkey"
+            columns: ["stock_unit_id"]
+            isOneToOne: false
+            referencedRelation: "stock_units"
             referencedColumns: ["id"]
           },
         ]
@@ -3688,106 +4409,175 @@ export type Database = {
         Row: {
           branch_id: string
           brand: string
+          buyer_doc: string | null
+          buyer_name: string | null
+          buyer_phone: string | null
           color: string | null
           commission_type: string | null
           commission_value: number | null
           company_id: string
           condition: string
+          consignment_terms: string | null
+          consignment_until: string | null
           consignor_name: string | null
+          consignor_payout_override: number | null
           consignor_phone: string | null
           consignor_price: number | null
           created_at: string
           created_by: string | null
           currency: string
+          delivered_at: string | null
+          description: string | null
+          edit_reason: string | null
+          engine_number: string | null
           entry_date: string
+          fuel: string | null
           id: string
+          internal_code: string | null
           km: number | null
           lead_id: string | null
           list_price: number | null
+          location: string | null
           model: string
           notes: string | null
           origin: string
           paperwork_currency: string
           paperwork_income: number | null
+          payment_method: string | null
           plate: string | null
           purchase_price: number | null
+          purchased_from: string | null
+          responsible_id: string | null
+          sale_collected_by: string
           sale_id: string | null
+          sale_notes: string | null
           sale_price: number | null
+          seller_id: string | null
           sold_at: string | null
           status: string
+          status_changed_at: string
+          status_changed_by: string | null
           updated_at: string
           used_valuation_id: string | null
           version: string | null
+          vin: string | null
+          written_off_reason: string | null
           year: number | null
         }
         Insert: {
           branch_id: string
           brand: string
+          buyer_doc?: string | null
+          buyer_name?: string | null
+          buyer_phone?: string | null
           color?: string | null
           commission_type?: string | null
           commission_value?: number | null
           company_id: string
           condition?: string
+          consignment_terms?: string | null
+          consignment_until?: string | null
           consignor_name?: string | null
+          consignor_payout_override?: number | null
           consignor_phone?: string | null
           consignor_price?: number | null
           created_at?: string
           created_by?: string | null
           currency?: string
+          delivered_at?: string | null
+          description?: string | null
+          edit_reason?: string | null
+          engine_number?: string | null
           entry_date?: string
+          fuel?: string | null
           id?: string
+          internal_code?: string | null
           km?: number | null
           lead_id?: string | null
           list_price?: number | null
+          location?: string | null
           model: string
           notes?: string | null
           origin?: string
           paperwork_currency?: string
           paperwork_income?: number | null
+          payment_method?: string | null
           plate?: string | null
           purchase_price?: number | null
+          purchased_from?: string | null
+          responsible_id?: string | null
+          sale_collected_by?: string
           sale_id?: string | null
+          sale_notes?: string | null
           sale_price?: number | null
+          seller_id?: string | null
           sold_at?: string | null
           status?: string
+          status_changed_at?: string
+          status_changed_by?: string | null
           updated_at?: string
           used_valuation_id?: string | null
           version?: string | null
+          vin?: string | null
+          written_off_reason?: string | null
           year?: number | null
         }
         Update: {
           branch_id?: string
           brand?: string
+          buyer_doc?: string | null
+          buyer_name?: string | null
+          buyer_phone?: string | null
           color?: string | null
           commission_type?: string | null
           commission_value?: number | null
           company_id?: string
           condition?: string
+          consignment_terms?: string | null
+          consignment_until?: string | null
           consignor_name?: string | null
+          consignor_payout_override?: number | null
           consignor_phone?: string | null
           consignor_price?: number | null
           created_at?: string
           created_by?: string | null
           currency?: string
+          delivered_at?: string | null
+          description?: string | null
+          edit_reason?: string | null
+          engine_number?: string | null
           entry_date?: string
+          fuel?: string | null
           id?: string
+          internal_code?: string | null
           km?: number | null
           lead_id?: string | null
           list_price?: number | null
+          location?: string | null
           model?: string
           notes?: string | null
           origin?: string
           paperwork_currency?: string
           paperwork_income?: number | null
+          payment_method?: string | null
           plate?: string | null
           purchase_price?: number | null
+          purchased_from?: string | null
+          responsible_id?: string | null
+          sale_collected_by?: string
           sale_id?: string | null
+          sale_notes?: string | null
           sale_price?: number | null
+          seller_id?: string | null
           sold_at?: string | null
           status?: string
+          status_changed_at?: string
+          status_changed_by?: string | null
           updated_at?: string
           used_valuation_id?: string | null
           version?: string | null
+          vin?: string | null
+          written_off_reason?: string | null
           year?: number | null
         }
         Relationships: [
@@ -3820,10 +4610,31 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "stock_units_responsible_id_fkey"
+            columns: ["responsible_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "stock_units_sale_id_fkey"
             columns: ["sale_id"]
             isOneToOne: false
             referencedRelation: "sales"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_units_seller_id_fkey"
+            columns: ["seller_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_units_status_changed_by_fkey"
+            columns: ["status_changed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
           {
@@ -3891,6 +4702,273 @@ export type Database = {
             columns: ["marked_paid_by"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      unit_defects: {
+        Row: {
+          area: string
+          branch_id: string | null
+          company_id: string
+          created_at: string
+          created_by: string | null
+          description: string
+          due_date: string | null
+          expense_id: string | null
+          id: string
+          inspection_id: string | null
+          priority: string
+          repair_needed: boolean
+          resolved_at: string | null
+          responsible_id: string | null
+          status: string
+          supplier_id: string | null
+          unit_id: string
+          updated_at: string
+        }
+        Insert: {
+          area?: string
+          branch_id?: string | null
+          company_id: string
+          created_at?: string
+          created_by?: string | null
+          description: string
+          due_date?: string | null
+          expense_id?: string | null
+          id?: string
+          inspection_id?: string | null
+          priority?: string
+          repair_needed?: boolean
+          resolved_at?: string | null
+          responsible_id?: string | null
+          status?: string
+          supplier_id?: string | null
+          unit_id: string
+          updated_at?: string
+        }
+        Update: {
+          area?: string
+          branch_id?: string | null
+          company_id?: string
+          created_at?: string
+          created_by?: string | null
+          description?: string
+          due_date?: string | null
+          expense_id?: string | null
+          id?: string
+          inspection_id?: string | null
+          priority?: string
+          repair_needed?: boolean
+          resolved_at?: string | null
+          responsible_id?: string | null
+          status?: string
+          supplier_id?: string | null
+          unit_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "unit_defects_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "unit_defects_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "unit_defects_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "unit_defects_expense_id_fkey"
+            columns: ["expense_id"]
+            isOneToOne: false
+            referencedRelation: "fin_expenses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "unit_defects_inspection_id_fkey"
+            columns: ["inspection_id"]
+            isOneToOne: false
+            referencedRelation: "unit_inspections"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "unit_defects_responsible_id_fkey"
+            columns: ["responsible_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "unit_defects_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "fin_suppliers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "unit_defects_unit_id_fkey"
+            columns: ["unit_id"]
+            isOneToOne: false
+            referencedRelation: "stock_units"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      unit_inspection_items: {
+        Row: {
+          id: string
+          inspection_id: string
+          item_id: string | null
+          label: string
+          note: string | null
+          sort: number
+          state: string | null
+        }
+        Insert: {
+          id?: string
+          inspection_id: string
+          item_id?: string | null
+          label: string
+          note?: string | null
+          sort?: number
+          state?: string | null
+        }
+        Update: {
+          id?: string
+          inspection_id?: string
+          item_id?: string | null
+          label?: string
+          note?: string | null
+          sort?: number
+          state?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "unit_inspection_items_inspection_id_fkey"
+            columns: ["inspection_id"]
+            isOneToOne: false
+            referencedRelation: "unit_inspections"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "unit_inspection_items_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "fin_checklist_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      unit_inspections: {
+        Row: {
+          branch_id: string | null
+          company_id: string
+          completed_at: string | null
+          created_at: string
+          created_by: string | null
+          exterior: string | null
+          fuel_level: string | null
+          general_state: string | null
+          id: string
+          inspected_at: string
+          inspector_id: string | null
+          interior: string | null
+          km: number | null
+          mechanical: string | null
+          notes: string | null
+          status: string
+          tires: string | null
+          unit_id: string
+          updated_at: string
+        }
+        Insert: {
+          branch_id?: string | null
+          company_id: string
+          completed_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          exterior?: string | null
+          fuel_level?: string | null
+          general_state?: string | null
+          id?: string
+          inspected_at?: string
+          inspector_id?: string | null
+          interior?: string | null
+          km?: number | null
+          mechanical?: string | null
+          notes?: string | null
+          status?: string
+          tires?: string | null
+          unit_id: string
+          updated_at?: string
+        }
+        Update: {
+          branch_id?: string | null
+          company_id?: string
+          completed_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          exterior?: string | null
+          fuel_level?: string | null
+          general_state?: string | null
+          id?: string
+          inspected_at?: string
+          inspector_id?: string | null
+          interior?: string | null
+          km?: number | null
+          mechanical?: string | null
+          notes?: string | null
+          status?: string
+          tires?: string | null
+          unit_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "unit_inspections_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "unit_inspections_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "unit_inspections_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "unit_inspections_inspector_id_fkey"
+            columns: ["inspector_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "unit_inspections_unit_id_fkey"
+            columns: ["unit_id"]
+            isOneToOne: false
+            referencedRelation: "stock_units"
             referencedColumns: ["id"]
           },
         ]
@@ -4524,7 +5602,44 @@ export type Database = {
         Args: { p_company_id: string; p_rule_id: string }
         Returns: string
       }
+      fin_account_ids: { Args: never; Returns: string[] }
+      fin_accounts_ensure: { Args: never; Returns: undefined }
       fin_branch_ids: { Args: never; Returns: string[] }
+      fin_checklist_ensure: { Args: never; Returns: undefined }
+      fin_create_loan: { Args: { p: Json }; Returns: string }
+      fin_recalc_due: { Args: { p_id: string }; Returns: undefined }
+      fin_recalc_expense: { Args: { p_id: string }; Returns: undefined }
+      fin_register_deposit: {
+        Args: { p: Json; p_unit_id: string }
+        Returns: undefined
+      }
+      fin_register_sale: {
+        Args: { p: Json; p_unit_id: string }
+        Returns: undefined
+      }
+      fin_reverse_movement: {
+        Args: { p_date?: string; p_id: string; p_reason: string }
+        Returns: undefined
+      }
+      fin_sync_unit_dues: { Args: { p_unit_id: string }; Returns: undefined }
+      fin_transfer: { Args: { p: Json }; Returns: string }
+      fin_unregister_sale: {
+        Args: { p_reason: string; p_unit_id: string }
+        Returns: undefined
+      }
+      fin_upsert_auto_due: {
+        Args: {
+          p_amount: number
+          p_counterparty: string
+          p_currency: string
+          p_description: string
+          p_direction: string
+          p_due_date: string
+          p_source: string
+          p_unit: Database["public"]["Tables"]["stock_units"]["Row"]
+        }
+        Returns: undefined
+      }
       guide_brands: { Args: never; Returns: string[] }
       guide_latest_as_of: { Args: never; Returns: string }
       guide_models: { Args: { p_brand: string }; Returns: string[] }
@@ -4626,6 +5741,25 @@ export type Database = {
       }
       show_limit: { Args: never; Returns: number }
       show_trgm: { Args: { "": string }; Returns: string[] }
+      stock_units_brief: {
+        Args: { ids?: string[]; q?: string }
+        Returns: {
+          branch_id: string
+          brand: string
+          color: string
+          condition: string
+          currency: string
+          id: string
+          internal_code: string
+          km: number
+          list_price: number
+          model: string
+          plate: string
+          status: string
+          version: string
+          year: number
+        }[]
+      }
       track_user_activity: { Args: { p_section?: string }; Returns: undefined }
     }
     Enums: {

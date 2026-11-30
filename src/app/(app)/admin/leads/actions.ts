@@ -1276,3 +1276,95 @@ export async function setAutoAssignment(
   revalidatePath("/admin");
   return { ok: true, id: managementId };
 }
+
+// ----------------------------------------------------------------------------
+// Consultas ↔ stock: asociar la unidad concreta por la que preguntó el cliente.
+// Cualquier rol con acceso al lead. La búsqueda usa `stock_units_brief`, que
+// devuelve sólo datos publicables (sin costos) de las unidades en stock.
+// ----------------------------------------------------------------------------
+export type StockUnitBrief = {
+  id: string;
+  branch_id: string;
+  condition: string;
+  status: string;
+  brand: string;
+  model: string;
+  version: string | null;
+  year: number | null;
+  km: number | null;
+  plate: string | null;
+  color: string | null;
+  internal_code: string | null;
+  currency: string;
+  list_price: number | null;
+};
+
+export async function searchStockUnits(q: string): Promise<StockUnitBrief[]> {
+  await requireRole(["admin", "manager", "supervisor", "sales", "data_provider"]);
+  const supabase = await createClient();
+  const { data } = await supabase.rpc("stock_units_brief", { q: q.trim() || undefined });
+  return ((data ?? []) as StockUnitBrief[]).map((u) => ({
+    ...u,
+    list_price: u.list_price == null ? null : Number(u.list_price),
+  }));
+}
+
+export async function linkLeadVehicleUnit(
+  vehicleId: string,
+  leadId: string,
+  unitId: string | null,
+): Promise<Result<{ id: string }>> {
+  await requireRole(["admin", "manager", "supervisor", "sales", "data_provider"]);
+  const supabase = await createClient();
+  const patch: {
+    stock_unit_id: string | null;
+    vehicle_brand?: string;
+    vehicle_model?: string;
+    vehicle_version?: string | null;
+  } = { stock_unit_id: unitId };
+  if (unitId) {
+    const { data: u } = await supabase.rpc("stock_units_brief", { ids: [unitId] });
+    const unit = (u as StockUnitBrief[] | null)?.[0];
+    if (!unit) return { ok: false, message: "Unidad no encontrada" };
+    Object.assign(patch, {
+      vehicle_brand: unit.brand,
+      vehicle_model: unit.model,
+      vehicle_version: unit.version,
+    });
+  }
+  const { error } = await supabase.from("lead_vehicles").update(patch).eq("id", vehicleId).eq("lead_id", leadId);
+  if (error) return { ok: false, message: error.message };
+  revalidateLeadDetail(leadId);
+  revalidatePath("/admin/finanzas", "layout");
+  return { ok: true, id: vehicleId };
+}
+
+/** Agrega una consulta directamente desde una unidad del stock. */
+export async function addLeadVehicleFromUnit(
+  leadId: string,
+  unitId: string,
+): Promise<Result<{ id: string }>> {
+  const profile = await requireRole(["admin", "manager", "supervisor", "sales", "data_provider"]);
+  if (!profile.company_id) return { ok: false, message: "No tenés empresa asignada" };
+  const supabase = await createClient();
+  const { data: u } = await supabase.rpc("stock_units_brief", { ids: [unitId] });
+  const unit = (u as StockUnitBrief[] | null)?.[0];
+  if (!unit) return { ok: false, message: "Unidad no encontrada" };
+  const { data, error } = await supabase
+    .from("lead_vehicles")
+    .insert({
+      lead_id: leadId,
+      company_id: profile.company_id,
+      vehicle_brand: unit.brand,
+      vehicle_model: unit.model,
+      vehicle_version: unit.version,
+      preferred_color: unit.color,
+      stock_unit_id: unit.id,
+    })
+    .select("id")
+    .single();
+  if (error || !data) return { ok: false, message: error?.message ?? "Error inesperado" };
+  revalidateLeadDetail(leadId);
+  revalidatePath("/admin/finanzas", "layout");
+  return { ok: true, id: data.id };
+}
